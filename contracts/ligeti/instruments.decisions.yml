@@ -1,0 +1,28 @@
+- id: instrument-catalogue
+  date: "2026-12-03"
+  decision: The v1 catalogue is the forty instruments in ligeti.instruments.I1, with English names and abbreviations, clefs, staff shapes and transpositions taken from a standard orchestration reference.
+  driver: Covers the golden corpus and ordinary chamber and orchestral writing.
+  notes: Verify every name, abbreviation, clef and transposition against a cited orchestration reference (and LilyPond's own instrument names) when this component's contract tests are written; until then, the values are not pinned.
+  invariant: ligeti.instruments.I1
+  approved_by: Michael (grilling Q61, 2026-12-03)
+
+- id: explicit-instrument-names
+  date: "2026-12-03"
+  decision: Catalogue names are defaults that can always be overridden, and ligeti never auto-numbers instruments.
+  driver: Divisi and sections (Vln. I / Vln. II) need explicit names, and automatic numbering would be surprising.
+  invariant: ligeti.instruments.I2
+  approved_by: Michael (grilling Q58, 2026-12-03)
+
+- id: instrument-as-indicator
+  date: "2026-12-03"
+  decision: An instrument is an indicator attached to the leaf where it starts playing, not a property of the staff.
+  driver: Doublings (flute to piccolo) need a mid-staff change.
+  invariant: ligeti.instruments.I3
+  approved_by: Michael (grilling Q59, 2026-12-03)
+
+- id: transposition-helper
+  date: "2026-12-03"
+  decision: Transposition is a helper (to_written / to_sounding) built on Ligeti.Mutate.transpose; ligeti never emits \transposition.
+  driver: LilyPond's \transposition only affects MIDI and cue notes, so it does nothing for printed notation.
+  invariant: ligeti.instruments.I4
+  approved_by: Michael (grilling Q57, Q62, 2026-12-03)

@@ -1,0 +1,89 @@
+- name: lib-files
+  ceiling: 60
+  counter: { kind: glob, pattern: "lib/ligeti/**/*.ex" }
+  why: Seventeen components at two to four modules each stay small enough to regenerate one at a time (record scope-ceilings).
+
+- name: contract-test-files
+  ceiling: 17
+  counter: { kind: glob, pattern: "test/contract/ligeti/*_contract_test.exs" }
+  why: One contract test file per component; an eighteenth file means a component nobody decided on (record scope-ceilings).
+
+- name: duration-files
+  ceiling: 12
+  counter: { kind: glob, pattern: "lib/ligeti/duration/**/*.ex" }
+  why: A component over twelve files is too big to regenerate from its contract in one sitting (record scope-ceilings).
+
+- name: pitch-files
+  ceiling: 12
+  counter: { kind: glob, pattern: "lib/ligeti/pitch/**/*.ex" }
+  why: A component over twelve files is too big to regenerate from its contract in one sitting (record scope-ceilings).
+
+- name: scheme-files
+  ceiling: 12
+  counter: { kind: glob, pattern: "lib/ligeti/scheme/**/*.ex" }
+  why: A component over twelve files is too big to regenerate from its contract in one sitting (record scope-ceilings).
+
+- name: tree-files
+  ceiling: 12
+  counter: { kind: glob, pattern: "lib/ligeti/tree/**/*.ex" }
+  why: A component over twelve files is too big to regenerate from its contract in one sitting (record scope-ceilings).
+
+- name: indicators-files
+  ceiling: 12
+  counter: { kind: glob, pattern: "lib/ligeti/indicators/**/*.ex" }
+  why: A component over twelve files is too big to regenerate from its contract in one sitting (record scope-ceilings).
+
+- name: formatter-files
+  ceiling: 12
+  counter: { kind: glob, pattern: "lib/ligeti/formatter/**/*.ex" }
+  why: A component over twelve files is too big to regenerate from its contract in one sitting (record scope-ceilings).
+
+- name: lilypond_file-files
+  ceiling: 12
+  counter: { kind: glob, pattern: "lib/ligeti/lilypond_file/**/*.ex" }
+  why: A component over twelve files is too big to regenerate from its contract in one sitting (record scope-ceilings).
+
+- name: compiler-files
+  ceiling: 12
+  counter: { kind: glob, pattern: "lib/ligeti/compiler/**/*.ex" }
+  why: A component over twelve files is too big to regenerate from its contract in one sitting (record scope-ceilings).
+
+- name: shorthand-files
+  ceiling: 12
+  counter: { kind: glob, pattern: "lib/ligeti/shorthand/**/*.ex" }
+  why: A component over twelve files is too big to regenerate from its contract in one sitting (record scope-ceilings).
+
+- name: select-files
+  ceiling: 12
+  counter: { kind: glob, pattern: "lib/ligeti/select/**/*.ex" }
+  why: A component over twelve files is too big to regenerate from its contract in one sitting (record scope-ceilings).
+
+- name: mutate-files
+  ceiling: 12
+  counter: { kind: glob, pattern: "lib/ligeti/mutate/**/*.ex" }
+  why: A component over twelve files is too big to regenerate from its contract in one sitting (record scope-ceilings).
+
+- name: wellformedness-files
+  ceiling: 12
+  counter: { kind: glob, pattern: "lib/ligeti/wellformedness/**/*.ex" }
+  why: A component over twelve files is too big to regenerate from its contract in one sitting (record scope-ceilings).
+
+- name: meter-files
+  ceiling: 12
+  counter: { kind: glob, pattern: "lib/ligeti/meter/**/*.ex" }
+  why: A component over twelve files is too big to regenerate from its contract in one sitting (record scope-ceilings).
+
+- name: rhythm-files
+  ceiling: 12
+  counter: { kind: glob, pattern: "lib/ligeti/rhythm/**/*.ex" }
+  why: A component over twelve files is too big to regenerate from its contract in one sitting (record scope-ceilings).
+
+- name: instruments-files
+  ceiling: 12
+  counter: { kind: glob, pattern: "lib/ligeti/instruments/**/*.ex" }
+  why: A component over twelve files is too big to regenerate from its contract in one sitting (record scope-ceilings).
+
+- name: error-files
+  ceiling: 12
+  counter: { kind: glob, pattern: "lib/ligeti/error/**/*.ex" }
+  why: A component over twelve files is too big to regenerate from its contract in one sitting (record scope-ceilings).

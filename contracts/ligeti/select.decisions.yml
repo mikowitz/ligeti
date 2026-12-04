@@ -1,0 +1,30 @@
+- id: paths-for-mutate-only
+  date: "2026-12-03"
+  decision: Selection is done with Access functions; explicit paths exist only as input to ligeti.mutate, are valid only for the tree they came from, and are applied in reverse score order; there are no stable node ids in v1.
+  driver: Pure and simple; reverse order covers "transform everything selected". Ids can be added later without breaking anything.
+  alternatives:
+    - option: Stable unique ids on every node
+      rejected: More machinery than v1 needs; revisit if the golden corpus makes paths painful.
+  invariant: ligeti.select.I6
+  approved_by: Michael (grilling Q38, Q39, Q47, 2026-12-03)
+
+- id: update-in-same-shape
+  date: "2026-12-03"
+  decision: update_in through ligeti selectors can only replace a node with one of the same kind and duration, and a group with a list of the same length; anything structural goes through ligeti.mutate.
+  driver: Keeps update_in from silently breaking durations, ties or spanners.
+  invariant: ligeti.select.I4
+  approved_by: Michael (grilling Q47, Q48, 2026-12-03)
+
+- id: where-not-access-filter
+  date: "2026-12-03"
+  decision: Filtering single nodes uses Select.where/1, because Access.filter/1 works only on lists.
+  driver: The Q47 example [Select.leaves(), Access.filter(...)] would fail, since leaves() hands each leaf (not a list) to the next key.
+  invariant: ligeti.select.I1
+  approved_by: Michael (grilling Q76, 2026-12-04)
+
+- id: grace-offsets
+  date: "2026-12-03"
+  decision: Grace leaves have zero duration and are selected by in_range exactly when their main leaf is.
+  driver: Graces take no metric time, but a range selection that dropped them would split ornaments from their notes.
+  invariant: ligeti.select.I3
+  approved_by: Michael (grilling Q77, 2026-12-04)

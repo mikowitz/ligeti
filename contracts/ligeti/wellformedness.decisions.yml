@@ -1,0 +1,20 @@
+- id: check-before-render
+  date: "2026-12-03"
+  decision: Wellformedness runs before every render by default and raises Ligeti.Error.Wellformedness with all violations; check false turns it off.
+  driver: Composers learn about the problem at render time, not from a LilyPond warning three files later.
+  invariant: ligeti.wellformedness.I4
+  approved_by: Michael (grilling Q20, 2026-12-03)
+
+- id: wellformedness-rules
+  date: "2026-12-03"
+  decision: The default rule set is the nine rules listed in ligeti.wellformedness.I1.
+  driver: These are the cross-tree errors named in the grilling (spanners, ties, context names, lyrics targets, measure fill) plus the instrument placement rule from Q59.
+  invariant: ligeti.wellformedness.I1
+  approved_by: Michael (grilling Q17, Q20, Q27, Q29, Q59, 2026-12-03)
+
+- id: no-implicit-clef
+  date: "2026-12-03"
+  decision: Attaching an instrument never adds a clef; the instrument_clef rule is opt-in.
+  driver: An implicit clef is magic and collides with clefs the user attached.
+  invariant: ligeti.wellformedness.I2
+  approved_by: Michael (grilling Q60, 2026-12-03)

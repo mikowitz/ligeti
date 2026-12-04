@@ -1,0 +1,27 @@
+- id: six-rhythm-makers
+  date: "2026-12-03"
+  decision: v1 ships the note, talea, even_division, tuplet, accelerando and incised rhythm-makers, plus masks and post-processing.
+  driver: These are Abjad rmakers' core set; Michael asked to keep accelerando and incised in v1.
+  approved_by: Michael (grilling Q37, 2026-12-03)
+
+- id: make-leaves-decomposition
+  date: "2026-12-03"
+  decision: Non-assignable durations decompose into decreasing tied leaves by default (increasing is optional), and durations with non-power-of-two denominators are wrapped in the smallest tuplet that works.
+  driver: Matches Abjad's default; a deterministic decomposition is required for golden files.
+  invariant: ligeti.rhythm.I1
+  approved_by: Michael (grilling Q14, Q79, 2026-12-04)
+
+- id: talea-semantics
+  date: "2026-12-03"
+  decision: Talea counts cycle across divisions; a count that overruns a division is split at the boundary and its remainder continues in the next division.
+  driver: Matches Abjad's talea rhythm-maker, so composers can carry their techniques over.
+  invariant: ligeti.rhythm.I3
+  approved_by: Michael (grilling Q80, 2026-12-04)
+
+- id: accelerando-interpolation
+  date: "2026-12-03"
+  decision: Accelerando durations interpolate exponentially from start to stop, are scaled to fill the division exactly, are written as multiplied notes in a 1:1 tuplet, and are drawn with \featherDurations.
+  driver: Exponential interpolation sounds like an even accelerando; exact scaling keeps the division promise (ligeti.rhythm.I2).
+  notes: Check against Abjad v3.31 rmakers accelerando (interpolation and rounding) when the contract tests are written.
+  invariant: ligeti.rhythm.I5
+  approved_by: Michael (grilling Q81, 2026-12-04)

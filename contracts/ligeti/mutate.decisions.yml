@@ -1,0 +1,12 @@
+- id: split-indicator-placement
+  date: "2026-12-03"
+  decision: When a leaf is split, its start-side indicators stay on the first piece and its end-side indicators (spanner stops, outgoing tie, after-commands) move to the last piece.
+  driver: A split must not change where slurs, hairpins or ties begin and end on the page.
+  invariant: ligeti.mutate.I3
+  approved_by: Michael (grilling Q78, 2026-12-04)
+
+- id: select-mutate-split
+  date: "2026-12-03"
+  decision: Selection (ligeti.select) and structural change (ligeti.mutate) are separate components, as in Abjad.
+  driver: Their contracts differ; select is about ordering and completeness, mutate about duration and tie/spanner integrity.
+  approved_by: Michael (grilling Q36', 2026-12-03)

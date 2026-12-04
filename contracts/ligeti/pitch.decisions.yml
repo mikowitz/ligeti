@@ -1,0 +1,33 @@
+- id: middle-c-is-zero
+  date: "2026-12-03"
+  decision: Numbered pitch 0 is middle C (c'), following Abjad, not MIDI 60.
+  driver: Pitch arithmetic around 0 reads more naturally, and Abjad users expect it.
+  alternatives:
+    - option: MIDI numbering (middle C = 60)
+      rejected: Ligeti produces no MIDI, and Abjad's convention is the closer prior art.
+  invariant: ligeti.pitch.I2
+  approved_by: Michael (grilling Q63, 2026-12-04)
+
+- id: default-spelling-table
+  date: "2026-12-03"
+  decision: Numbered pitches spell as c cs d ef e f fs g af a bf b, and quarter-tones as cqs dqf dqs eqf eqs fqs gqf gqs aqf aqs bqf bqs.
+  driver: A pitch built from a number needs a deterministic spelling; this table spells chromatic notes the way they are most often read and avoids three-quarter-tone accidentals.
+  invariant: ligeti.pitch.I3
+  approved_by: Michael (grilling Q23, Q64, 2026-12-04)
+
+- id: note-name-tables
+  date: "2026-12-03"
+  decision: English and nederlands name tables are pinned to LilyPond 2.26's english.ly and nederlands.ly, quarter-tone names included.
+  driver: The emitted names are a persisted format that LilyPond itself interprets.
+  evidence: The LilyPond 2.26 Notation Reference, "Writing pitches", lists the nederlands quarter-tone suffixes ih, eh, isih and eseh.
+  notes: Extract the full tables (including the nederlands irregular forms such as aeh and eeh) from LilyPond 2.26's scm/define-note-names.scm when this component's contract tests are written; until then the irregular forms are unverified.
+  invariant: ligeti.pitch.I8
+  approved_by: Michael (grilling Q34, 2026-12-03)
+
+- id: drum-name-table
+  date: "2026-12-03"
+  decision: Drum pitches are exactly the names in LilyPond 2.26's drumPitchNames (scm/drumpitch-init.scm or ly/drumpitch-init.ly).
+  driver: DrumStaff positions and noteheads are fixed by LilyPond's own table; inventing names would make LilyPond fail to compile.
+  notes: Extract the list from the 2.26 source when this component's contract tests are written.
+  invariant: ligeti.pitch.I9
+  approved_by: Michael (grilling Q28, 2026-12-03)

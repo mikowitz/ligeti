@@ -1,0 +1,28 @@
+- id: assignable-range
+  date: "2026-12-03"
+  decision: Assignable durations have an undotted base from 1/1024 to 8 (\maxima) inclusive, with any number of dots as long as the smallest dot value is at least 1/1024.
+  driver: Ligeti should allow every duration LilyPond can show; maximas are used as rests and as notes in early music.
+  alternatives:
+    - option: 1/256 to \longa with at most four dots
+      rejected: Arbitrarily narrower than LilyPond itself.
+  notes: Confirmed against the LilyPond 2.26 Notation Reference, "Writing rhythms" - durations from 1024 to \maxima can be entered and rests from 1024 to \maxima printed; no dot limit is documented. Known limit (Q89) - a \maxima note needs an ancient notehead style, otherwise LilyPond warns "noteheads.s not found"; ligeti does not check this.
+  evidence: https://lilypond.org/doc/v2.26/Documentation/notation/writing-rhythms (checked 2026-12-04)
+  invariant: ligeti.duration.I5
+  approved_by: Michael (grilling Q66, 2026-12-04)
+
+- id: tuplet-ratio-unreduced
+  date: "2026-12-03"
+  decision: Tuplet ratios keep the numbers the composer gave (6:4 is not 3:2) and render as \tuplet n/d.
+  driver: LilyPond prints the ratio's numbers, so reducing them would change the notation.
+  invariant: ligeti.duration.I7
+  approved_by: Michael (grilling Q67, 2026-12-04)
+
+- id: own-rational-type
+  date: "2026-12-03"
+  decision: Ligeti defines its own rational struct instead of depending on a ratio library or using floats.
+  driver: It is the most-used type in the library; owning it means owning its invariants, and floats cannot represent 1/3.
+  alternatives:
+    - option: A hex rational library
+      rejected: A runtime dependency for about 100 lines, with invariants ligeti doesn't control.
+  invariant: ligeti.duration.I1
+  approved_by: Michael (grilling Q13, 2026-12-03)

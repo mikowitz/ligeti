@@ -1,0 +1,38 @@
+- id: meter-rewriting-in-v1
+  date: "2026-12-03"
+  decision: Meter rewriting ships in v1 for all standard simple and compound meters, explicit additive or irrational hierarchies, and tuplet contents.
+  driver: Without it, rhythm-maker output is correct but unreadable.
+  approved_by: Michael (grilling Q16, 2026-12-03)
+
+- id: default-beat-groupings
+  date: "2026-12-03"
+  decision: Numerators 1-4 are simple; 6, 9 and 12 are compound; 5 is 3+2, 7 is 3+2+2, 10 is (3+2)+(3+2); other numerators are 3s then 2s.
+  driver: A meter with no explicit grouping still needs a deterministic hierarchy.
+  notes: The 5 and 7 groupings are believed to match Abjad's defaults; check them against Abjad v3.31 meter.py while writing the contract tests, and supersede this record if they differ.
+  invariant: ligeti.meter.I1
+  approved_by: Michael (grilling Q82, Q87, 2026-12-04)
+
+- id: meter-scope
+  date: "2026-12-03"
+  decision: Without polymeter, the first staff's time signatures govern the whole score; with polymeter, each staff's own do; a leaf with no time signature in force is in 4/4.
+  driver: Mirrors LilyPond's Timing behaviour in both modes.
+  invariant: ligeti.meter.I3
+  approved_by: proposed by Claude (2026-12-03); rejected and superseded by meter-source (Michael, Q83, Q88, 2026-12-04)
+  superseded_by: meter-source
+
+- id: rewrite-meter-rule
+  date: "2026-12-03"
+  decision: Rewriting uses Abjad v3.31's Meter.rewrite as the reference; at minimum, in 4/4 a dotted quarter starting on beat 1 stays 4., one starting on the second eighth becomes 8 ~ 4, and a half note on beat 2 becomes 4 ~ 4.
+  driver: The acceptability rule is subtle; pinned examples keep a regenerated implementation honest.
+  invariant: ligeti.meter.I5
+  approved_by: Michael (grilling Q16, Q84, 2026-12-04)
+
+- id: meter-source
+  date: "2026-12-04"
+  decision: A staff's meter comes from its own time signatures, else from the score's meter_source context (an ersilia-style global voice of skips), else 4/4 only when the score has no time signature anywhere; Meter.propagate/2 copies time signatures into every staff.
+  driver: Time signatures held only in the first staff are lost when parts are extracted with \keepWithTag, and meter rewriting needs a meter for every staff.
+  alternatives:
+    - option: The first staff's time signatures govern the whole score
+      rejected: Breaks part extraction (Q83).
+  invariant: ligeti.meter.I3
+  approved_by: Michael (grilling Q83, Q88, 2026-12-04)

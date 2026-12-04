@@ -1,0 +1,36 @@
+- id: abjad-site-order
+  date: "2026-12-03"
+  decision: Leaf output follows Abjad v3.31's slot model (absolute_before, before, opening, body, after sub-slots, absolute_after), one item per line, with each slot sorted by byte order and deduplicated, and four-space indentation.
+  driver: Byte-stable golden files need output that doesn't depend on attach order; Abjad's layout is the established style.
+  evidence: Abjad v3.31 source/abjad/format.py:121-167 (site order), score.py:420-545 (leaf sub-slots), _contributions.py:180-212 (alphabetize, dedupe), _indentlib.py (INDENT).
+  alternatives:
+    - option: ersilia-style leaves with post-events on the leaf's own line
+      rejected: Michael chose one line per indicator (Q30).
+    - option: Attach order within a slot
+      rejected: Output would depend on how a script happened to attach things.
+  invariant: ligeti.formatter.I4
+  approved_by: Michael (grilling Q21, Q30, Q42, 2026-12-03)
+
+- id: brackets-on-declaration-line
+  date: "2026-12-03"
+  decision: An opening bracket shares the line of whatever declares it (\context Voice = "x" {, \tuplet 3/2 {, \grace {, } { after \with); only an undeclared container, the after-grace body included, opens on its own line.
+  driver: Michael's deliberate divergence from Abjad, which puts the bracket on the next line.
+  invariant: ligeti.formatter.I2
+  approved_by: Michael (grilling Q42, Q42', Q43, 2026-12-03)
+
+- id: measure-comment-format
+  date: "2026-12-03"
+  decision: Measure comments read "% [Voice name] Measure n", are opt-in, and go on the first line of each measure's first leaf.
+  driver: Taken from ersilia's comments, which help when reading and debugging golden files; ligeti has no measure containers to hang them on.
+  invariant: ligeti.formatter.I10
+  approved_by: Michael (grilling Q31, Q74, 2026-12-04)
+
+- id: render-time-meter-rewrite
+  date: "2026-12-04"
+  decision: Rendering rewrites meter by default (rewrite_meter false skips it), then checks wellformedness, then formats; the caller's tree is never changed.
+  driver: Rhythm-maker and hand-built music should print with proper beat structure without an extra step; measure comments need leaves that don't cross barlines.
+  alternatives:
+    - option: Rewriting only as an explicit step
+      rejected: Michael wants it by default, with an opt-out (Q86).
+  invariant: ligeti.formatter.I12
+  approved_by: Michael (grilling Q74, Q86, 2026-12-04)

@@ -1,0 +1,9 @@
+- id: scheme-value-forms
+  date: "2026-12-03"
+  decision: Every top-level Scheme value gets a # prefix (#4.5, #"Vln.", #-1, ##t, #'center, #'(a . b), #(ly:make-moment 1/16)); nested values inside a quoted form carry none.
+  driver: One uniform rule keeps the encoder and its contract simple; consistency matters more than looking hand-written.
+  alternatives:
+    - option: Bare numbers and strings, as Abjad writes them (staff-padding = 4.5)
+      rejected: Adds a special case (negatives still need #) for cosmetic benefit only.
+  invariant: ligeti.scheme.I1
+  approved_by: Michael (grilling Q19, Q68, 2026-12-04)

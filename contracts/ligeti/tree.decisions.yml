@@ -1,0 +1,28 @@
+- id: chord-pitch-order
+  date: "2026-12-03"
+  decision: Chord pitches are stored sorted ascending by Ligeti.Pitch.compare/2 with exact duplicates removed.
+  driver: Deterministic output; LilyPond draws chords the same way regardless of input order.
+  invariant: ligeti.tree.I3
+  approved_by: Michael (grilling Q65, 2026-12-04)
+
+- id: containment-table
+  date: "2026-12-03"
+  decision: Parent/child relations are restricted to the table in ligeti.tree.I4, which mirrors LilyPond's default context acceptance.
+  driver: An illegal nesting found at construction is far cheaper than a LilyPond error found at render time.
+  notes: Custom lilypond_type values keep the containment rules of the struct they are built from (a FluteStaff is a Staff; PianoStaff, GrandStaff and ChoirStaff are StaffGroups; DrumStaff and RhythmicStaff are Staffs). StaffGroup never holds a Voice because LilyPond would silently wrap it in an unnamed Staff. Known limit - Lyrics inside a Staff are allowed and emitted there, but LilyPond 2.26 creates them under Score (Staff does not accept Lyrics), so the tree and the LilyPond context tree differ.
+  invariant: ligeti.tree.I4
+  approved_by: Michael (grilling Q3, Q70, Q70', 2026-12-04)
+
+- id: no-measure-node
+  date: "2026-12-03"
+  decision: There is no Measure node; time signatures are indicators on leaves and measures are a derived view.
+  driver: Abjad 3 dropped its Measure class; derived measures make per-staff meters natural.
+  approved_by: Michael (grilling Q15, 2026-12-03)
+
+- id: leaf-multipliers
+  date: "2026-12-03"
+  decision: Any leaf may carry a duration multiplier, as in Abjad.
+  driver: Global skip contexts (s1 * 5/8) and multi-measure rests need it.
+  notes: Whether LilyPond accepts a multiplied leaf inside a tuplet without warnings is unverified; check it when the wellformedness contract tests are written.
+  invariant: ligeti.tree.I2
+  approved_by: Michael (grilling Q35, 2026-12-03)

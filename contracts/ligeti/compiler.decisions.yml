@@ -1,0 +1,14 @@
+- id: lilypond-lookup-order
+  date: "2026-12-03"
+  decision: The binary is found via application env, then the LILYPOND environment variable, then PATH.
+  driver: Projects pin it in config, CI sets an env var, and laptops have it on PATH.
+  invariant: ligeti.compiler.I1
+  approved_by: Michael (grilling Q53, 2026-12-03)
+
+- id: svg-not-byte-compared
+  date: "2026-12-03"
+  decision: CI checks that doc examples compile cleanly but never byte-compares the generated SVGs.
+  driver: LilyPond's SVG output may contain content that changes between runs or builds.
+  notes: Unverified; check while writing ligeti.compiler.I6's contract test, and supersede this record if SVG output turns out to be stable.
+  invariant: ligeti.compiler.I6
+  approved_by: Michael (grilling Q41', 2026-12-03)

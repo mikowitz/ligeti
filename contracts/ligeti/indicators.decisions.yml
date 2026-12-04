@@ -1,0 +1,31 @@
+- id: spanners-as-indicators
+  date: "2026-12-03"
+  decision: Spanners are paired start/stop indicators attached to leaves, as in Abjad 3 and LilyPond itself.
+  driver: An immutable tree cannot hold a spanner object that points at several leaves.
+  alternatives:
+    - option: A separate spanner table keyed by leaf path
+      rejected: Paths go stale after structural edits, and it doesn't match how LilyPond writes spanners.
+  invariant: ligeti.indicators.I6
+  approved_by: Michael (grilling Q17, 2026-12-03)
+
+- id: override-structs
+  date: "2026-12-03"
+  decision: Overrides, reverts, settings and tweaks are generic structs (context, grob, property, value) whose values go through the Scheme encoder; overrides on leaves default to \once.
+  driver: Fine-grained LilyPond control without a struct per grob property.
+  invariant: ligeti.indicators.I7
+  approved_by: Michael (grilling Q19, Q72, 2026-12-04)
+
+- id: markup-command-overrides
+  date: "2026-12-03"
+  decision: Markup supports thirteen commands plus raw; each command accepts only the override properties it reads in LilyPond 2.26.
+  driver: Each command reads a fixed set of properties, so validating them catches typos without restricting anything LilyPond would honour.
+  notes: Extract the per-command property lists from the LilyPond 2.26 Notation Reference's markup-command index when this component's contract tests are written.
+  invariant: ligeti.indicators.I8
+  approved_by: Michael (grilling Q51, Q51', 2026-12-03)
+
+- id: exclusive-indicators
+  date: "2026-12-03"
+  decision: A leaf can hold at most one each of clef, time signature, key signature, dynamic, metronome mark, ottava, instrument and notehead style.
+  driver: Two of these on one leaf is always a mistake, and LilyPond resolves it silently by printing both or the last one.
+  invariant: ligeti.indicators.I5
+  approved_by: Michael (grilling Q73, 2026-12-04)

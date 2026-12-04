@@ -1,0 +1,200 @@
+- id: composer-first
+  date: "2026-12-03"
+  decision: The primary user is a composer-programmer writing Elixir scripts or Livebook notebooks; when their ergonomics conflict with a minimal API for tool builders, composers win.
+  driver: Abjad serves both audiences but is designed around composers; ligeti needs a tie-breaker.
+  alternatives:
+    - option: Tool builders first (a stable minimal core API)
+      rejected: The library exists to write music; a clean public API remains a goal, not the tie-breaker.
+  approved_by: Michael (grilling Q1, 2026-12-03)
+
+- id: immutable-tree-paths
+  date: "2026-12-03"
+  decision: The score is an immutable tree of nested structs with no parent pointers; selection is by Access functions and structural mutation by paths.
+  driver: Abjad's mutable parent-pointer tree does not translate to the BEAM.
+  alternatives:
+    - option: A flat node store (id -> node, parent/child edges) with a tree view
+      rejected: More machinery than v1 needs; can be added later as an index.
+    - option: One process or ETS row per node
+      rejected: Mutable shared state for a pure data problem.
+  approved_by: Michael (grilling Q2, 2026-12-03)
+
+- id: lilypond-context-mirror
+  date: "2026-12-03"
+  decision: The tree hierarchy mirrors LilyPond contexts (Score, StaffGroup, Staff, Voice, Lyrics, containers, tuplets, leaves) instead of an abstract musical model compiled down to them.
+  driver: LilyPond output is the library's purpose; an abstraction layer is v2 territory at the earliest.
+  approved_by: Michael (grilling Q3, 2026-12-03)
+
+- id: ly-only-output
+  date: "2026-12-03"
+  decision: The only output is LilyPond source; PDF/SVG/PNG come only by running the installed lilypond binary. No MIDI, MusicXML or audio, ever.
+  driver: Ligeti is a notation library, not a playback library.
+  approved_by: Michael (grilling Q4, 2026-12-03)
+
+- id: shorthand-not-parser
+  date: "2026-12-03"
+  decision: Ligeti parses a small shorthand for leaves and simple containers; it will never parse arbitrary LilyPond files.
+  driver: Shorthand speeds up scripts and tests; a full LilyPond parser is a project of its own.
+  alternatives:
+    - option: No string input at all
+      rejected: Building leaves one constructor at a time makes tests and sketches unreadable.
+    - option: A full .ly parser
+      rejected: Out of scope permanently.
+  approved_by: Michael (grilling Q5, 2026-12-03)
+
+- id: quarter-tones-only
+  date: "2026-12-03"
+  decision: Quarter-tones are first-class pitches in v1; arbitrary cents and EDO systems are out, but the pitch struct must be able to take them later without a breaking change.
+  driver: LilyPond renders quarter-tones natively; finer divisions need custom glyphs and markup.
+  approved_by: Michael (grilling Q6, 2026-12-03)
+
+- id: polymeter-per-staff-timing
+  date: "2026-12-03"
+  decision: Polymeter is a score-level option emitted as \enablePerStaffTiming in the \layout block; proportional notation is a score-level option emitted as proportionalNotationDuration.
+  driver: A library named after Ligeti should make independent meters per staff first-class.
+  evidence: The LilyPond 2.26 Notation Reference, "Polymetric notation", documents \enablePerStaffTiming; moving Timing_translator is now described only for unmetered music.
+  approved_by: Michael (grilling Q7, Q25, 2026-12-03)
+
+- id: core-plus-rhythm-makers
+  date: "2026-12-03"
+  decision: Ligeti ships the notation core plus notation-aware generators (rhythm-makers); pitch generators, Markov chains, serial rows and similar are left to the user's Elixir.
+  driver: Rhythm-makers bridge numbers and notation and need deep knowledge of the duration model; generic generation is already easy with Enum and Stream.
+  alternatives:
+    - option: Core only
+      rejected: Correct rhythm-making cannot be written well outside the library.
+    - option: A general generative toolkit
+      rejected: Duplicates Elixir's standard library and widens the scope without bound.
+  approved_by: Michael (grilling Q8, Q37, 2026-12-03)
+
+- id: literal-escape-hatch
+  date: "2026-12-03"
+  decision: Any node can carry raw LilyPond literals, and the LilyPond file can carry raw \layout, \paper and \header text, so that notation ligeti does not model never blocks a user.
+  driver: Keeps v1 narrow without trapping anyone.
+  approved_by: Michael (grilling Q9, 2026-12-03)
+
+- id: golden-corpus
+  date: "2026-12-03"
+  decision: v1.0 is done when six reference pieces (chorale, polymetric piano étude, nested tuplets, quarter-tone string trio, percussion trio, two-movement ersilia-style piece) are built only through the public API, match their golden .ly byte for byte, and compile with LilyPond 2.26 in CI with zero warnings.
+  driver: A concrete, executable bar for "sufficient" that touches every component.
+  approved_by: Michael (grilling Q10, Q40, 2026-12-03)
+
+- id: contracts-first
+  date: "2026-12-03"
+  decision: Every component is specified in covenant's main contracts/ layout, in light form, before any code; contract tests and implementation follow test-first, one component at a time.
+  driver: The project follows Impatient Programming and the user practises TDD.
+  alternatives:
+    - option: The sibling contract/ layout used by flinch, qualm and exhale
+      rejected: Fifteen components with many arbitrary-looking choices benefit from compile-time tag checks, decision records and per-component regen/mutate.
+  notes: Component-level decisions are best current guesses and may be superseded in that component's TDD session (Michael, 2026-12-04). Until each component's contract tests exist, `mix covenant.check --static` reports its active obligations as untested; that is expected and is the to-do list.
+  approved_by: Michael (grilling Q11, Q12, 2026-12-03)
+
+- id: lilypond-2-26-only
+  date: "2026-12-03"
+  decision: v1 targets LilyPond 2.26.x only and every file starts with \version "2.26.0".
+  driver: 2.26.0 has been the stable release since 2026-04-21; supporting 2.24 would add a version switch to the formatter (Timing_translator vs \enablePerStaffTiming).
+  evidence: lilypond.org/news.html (checked 2026-12-03) lists 2.26.0 stable (2026-04-21) and 2.27.5 development (2026-11-15).
+  expires: When LilyPond 2.28 becomes stable
+  approved_by: Michael (grilling Q25, 2026-12-03)
+
+- id: english-default-language
+  date: "2026-12-03"
+  decision: The default \language is "english" (cs', bf, cqs); nederlands remains selectable per file.
+  driver: English names read better in golden files, especially quarter-tones, and match Abjad and ersilia output.
+  alternatives:
+    - option: LilyPond's own default, nederlands (cis', bes, cih)
+      rejected: Less readable for the target audience.
+  approved_by: Michael (grilling Q34, 2026-12-03)
+
+- id: abjad-style-reference
+  date: "2026-12-03"
+  decision: Abjad v3.31 (2025-10-31) is a style reference, not a compatibility target; no byte-compatibility promise and no Abjad in the test loop.
+  driver: The golden corpus plus a clean LilyPond compile is the oracle; ligeti already diverges from Abjad on bracket placement.
+  alternatives:
+    - option: Byte-identical output with Abjad as a CI oracle
+      rejected: Pulls a Python toolchain into the tests and ties ligeti to Abjad's releases and quirks.
+  approved_by: Michael (grilling Q46, 2026-12-03)
+
+- id: one-score-per-file
+  date: "2026-12-03"
+  decision: A LilyPond file holds exactly one score; \book, \bookpart, multiple scores and \midi are out.
+  driver: Multi-movement works are separate files stitched by includes and context names.
+  approved_by: Michael (grilling Q22, 2026-12-03)
+
+- id: fragments-not-stitching
+  date: "2026-12-03"
+  decision: v1 can emit a score as an includable fragment and supports \tag; generating stitching files, rebasing bar numbers and building part books come after v1 in their own design session.
+  driver: The ersilia workflow needs only fragments, named contexts and tags in the core.
+  source: ["https://github.com/josiah-wolf-oberholtzer/ersilia (2016 output, LilyPond 2.19)"]
+  approved_by: Michael (grilling Q22, Q32, 2026-12-03)
+
+- id: custom-context-types
+  date: "2026-12-03"
+  decision: Contexts carry a free lilypond_type string (FluteStaff, TimeSignatureContext); ligeti does not validate custom types, and their definitions live in user stylesheets or raw \layout text.
+  driver: ersilia-style scores define custom contexts; a context-definition DSL is not v1 work.
+  approved_by: Michael (grilling Q33, 2026-12-03)
+
+- id: no-site-comments
+  date: "2026-12-03"
+  decision: Ligeti never emits Abjad-style site comments (% AFTER:) or %! / %@% comment tags; the only comments it emits are opt-in measure comments.
+  driver: Those comments serve Abjad's build tooling, which ligeti does not have.
+  approved_by: Michael (grilling Q44, 2026-12-03)
+
+- id: kino-separate-package
+  date: "2026-12-03"
+  decision: Livebook rendering ships after v1 as a separate ligeti_kino package; the core only guarantees that the compiler can return SVG bytes.
+  driver: Keeps kino and a hard LilyPond requirement out of the core.
+  approved_by: Michael (grilling Q24, 2026-12-03)
+
+- id: raise-on-invalid-input
+  date: "2026-12-03"
+  decision: Constructors and transforms raise Ligeti.Error.* exceptions (ligeti.error); only the compiler returns ok/error tuples; wellformedness returns violations and rendering raises Ligeti.Error.Wellformedness.
+  driver: Composer scripts want errors at the line that caused them, not tuples to unwrap.
+  approved_by: Michael (grilling Q54, 2026-12-03)
+
+- id: semver-and-license
+  date: "2026-12-03"
+  decision: SemVer from 1.0; after 1.0 a byte change in emitted .ly for an unchanged tree is a minor release with a changelog entry and a superseding formatter record; API breaks are major. License MIT. Elixir ~> 1.20.
+  driver: Downstream users pin golden files of their own; output changes must be deliberate and visible.
+  approved_by: Michael (grilling Q55, 2026-12-03)
+
+- id: milestone-plan
+  date: "2026-12-03"
+  decision: Build in five dependency-ordered milestones (M1 foundations, M2 notation, M3 editing, M4 time, M5 breadth), each ending with a covenant fire drill.
+  driver: Each milestone exits on golden-corpus pieces, so progress is measured by compiled music.
+  approved_by: Michael (grilling Q50, 2026-12-03)
+
+- id: component-directories
+  date: "2026-12-03"
+  decision: Modules are namespaced by component (Ligeti.Tree.Note in lib/ligeti/tree/note.ex; the entry module Ligeti.Tree in lib/ligeti/tree.ex), and `use Ligeti` aliases the commonly used modules to short names (Note, Chord, Staff, Pitch, Duration, Markup...).
+  driver: Elixir convention ties module names to file paths, and per-component scope ceilings count files by directory; namespacing satisfies both, and `use Ligeti` keeps scripts short.
+  approved_by: Michael (grilling Q71, Q85, 2026-12-04)
+  alternatives: [{option: "Flat modules (Ligeti.Note in lib/ligeti/note.ex) with per-component brace globs listing files", rejected: "The file-list glob felt wrong (Michael, Q85): a new file silently escapes its component ceiling."}]
+
+- id: scope-ceilings
+  date: "2026-12-03"
+  decision: At most 60 files under lib/ligeti, at most 12 in any one component directory, and at most 17 contract test files (one per component).
+  driver: 17 components at 2-4 modules each is about 45 files; the headroom covers accelerando and incised. Raising a ceiling needs a superseding record.
+  approved_by: Michael (grilling Q49, Q61, Q91, Q90', 2026-12-04)
+
+- id: docs-images-committed
+  date: "2026-12-03"
+  decision: Documentation includes rendered score images from v1; they are SVGs generated by a mix task and committed, so building docs never needs LilyPond.
+  driver: Images matter to users of a notation library.
+  approved_by: Michael (grilling Q41, Q41', 2026-12-03)
+
+- id: instruments-without-ranges
+  date: "2026-12-03"
+  decision: Instruments carry names, default clefs, staff shape and transposition; playable ranges and Abjad-style score templates are out of v1.
+  driver: Names and transpositions take real work out of scores; ranges vary by source and player.
+  approved_by: Michael (grilling Q52, Q57, 2026-12-03)
+
+- id: indicator-catalogue-v1
+  date: "2026-12-03"
+  decision: v1 models the indicator catalogue listed in ligeti.indicators (plus basic lyrics and percussion); chord symbols, figured bass, tablature and Ekmelos/HEJI glyphs are out and reachable only through literals.
+  driver: The catalogue covers the golden corpus; everything else has the literal escape hatch.
+  approved_by: Michael (grilling Q18, 2026-12-03)
+
+- id: dev-only-dependencies
+  date: "2026-12-03"
+  decision: Ligeti has no runtime dependencies; stream_data, ex_doc and covenant are dev/test only.
+  driver: A notation library has no reason to drag a dependency tree into composers' projects.
+  approved_by: Michael (grilling Q41, 2026-12-03)

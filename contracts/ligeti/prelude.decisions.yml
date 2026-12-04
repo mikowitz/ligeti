@@ -1,0 +1,7 @@
+- id: prelude-aliases
+  date: "2026-12-04"
+  decision: "use Ligeti aliases Note, Chord, Rest, Skip, MultiMeasureRest, Container, Tuplet, Score, StaffGroup, Staff, Voice, Lyrics, Syllable (Ligeti.Tree.*), Pitch, Interval, PitchClass, DrumPitch (Ligeti.Pitch.*), Markup, Literal, Override, Revert, Setting, Tweak, Indicators (Ligeti.Indicators.*), Select, Mutate, Meter, Rhythm, Shorthand, Formatter, LilypondFile, Compiler, Instruments and Wellformedness. Duration is not aliased by default; opt in with only: [..., :Duration]."
+  driver: Namespaced modules (Q85) need a short-name helper to keep scripts readable.
+  notes: Duration is left out because Elixir 1.17+ has its own Duration module, and the prelude must never shadow standard-library modules by default (Q92).
+  invariant: ligeti.prelude.I1
+  approved_by: Michael (grilling Q85, Q91, Q92, 2026-12-04); alias list proposed by Claude, pending review

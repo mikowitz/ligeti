@@ -22,3 +22,8 @@ erl_crash.dump
 # Ignore package tarball (built via "mix hex.build").
 ligeti-*.tar
 
+.DS_Store
+rebar3.crashdump
+
+contracts/coverage.static.json
+

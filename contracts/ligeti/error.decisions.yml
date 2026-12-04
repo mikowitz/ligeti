@@ -1,0 +1,11 @@
+- id: error-modules
+  date: "2026-12-04"
+  decision: Errors are one exception module per kind under Ligeti.Error (Duration, Pitch, Structure, Parse, Compiler, Wellformedness), owned by a ligeti.error component.
+  driver: The kinds carry different fields (line/column, exit status, violations), and Structure errors are raised by many components, so they can't belong to any one of them.
+  alternatives:
+    - option: One Ligeti.Error struct with a kind field
+      rejected: Fields differ by kind, so they would go into a loose details map, and rescuing one kind would need a case on e.kind.
+    - option: Ligeti.<Component>.Error plus a top-level Ligeti.StructureError
+      rejected: Breaks the namespacing rule for one module.
+  invariant: ligeti.error.I1
+  approved_by: Michael (grilling Q54, Q90, Q90', 2026-12-04)

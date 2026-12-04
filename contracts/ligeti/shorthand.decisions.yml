@@ -1,0 +1,6 @@
+- id: shorthand-explicit-durations
+  date: "2026-12-03"
+  decision: Every shorthand leaf states its duration, and pitch names are english only.
+  driver: Duration carry-over makes a token's meaning depend on context, which hurts property testing and readability; a single language keeps the grammar unambiguous.
+  invariant: ligeti.shorthand.I1
+  approved_by: Michael (grilling Q75, 2026-12-04)

@@ -1,0 +1,6 @@
+- id: file-block-order
+  date: "2026-12-03"
+  decision: Files emit version, language, includes, header, paper, layout and score in that order, separated by one blank line, with empty blocks omitted.
+  driver: Persisted format; \language must precede any pitch, and includes usually define what header and layout use.
+  invariant: ligeti.lilypond_file.I2
+  approved_by: Michael (grilling Q69, 2026-12-04)
