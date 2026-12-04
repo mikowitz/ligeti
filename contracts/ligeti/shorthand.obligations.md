@@ -51,3 +51,10 @@ multiplier:= "*" INT ("/" INT)?
 - **must:** `parse("")` and whitespace-only strings return `[]`. `{ }` returns an empty container, which the tree allows. `\tuplet 3/2 { }` raises `Ligeti.Error.Parse`, because tuplets need contents
 - **kind:** functional
 - **status:** active
+
+### ligeti.shorthand.I6 — The ~L sigil is parse/1
+- **scope:** `Ligeti.Shorthand.sigil_L/2`
+- **must:** `~L"c'4 d'8"` returns exactly what `Ligeti.Shorthand.parse("c'4 d'8")` returns, and raises the same errors. It takes no modifiers, and any modifier raises `Ligeti.Error.Parse`. Being uppercase, it never interpolates
+- **kind:** functional
+- **record:** prelude-aliases-v1
+- **status:** active

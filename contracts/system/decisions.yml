@@ -198,3 +198,21 @@
   decision: Ligeti has no runtime dependencies; stream_data, ex_doc and covenant are dev/test only.
   driver: A notation library has no reason to drag a dependency tree into composers' projects.
   approved_by: Michael (grilling Q41, 2026-12-03)
+
+- id: plain-time-values
+  date: "2026-12-04"
+  decision: Every public function that takes a Duration, Offset or Multiplier also accepts an integer or an {n, d} tuple and converts it with that type's new/1; a Ratio parameter accepts {n, d}.
+  driver: Composer first - note("c'", {3, 8}) reads better than building a struct, until the post-v1 duration parser exists.
+  approved_by: Michael (duration session Q10, 2026-12-04)
+
+- id: plain-pitch-values
+  date: "2026-12-04"
+  decision: Every public function that takes a pitch also accepts an english name string ("cs'") or a pitch number (integer or x.5) and converts it with Pitch.new/1; one that takes a drum pitch accepts its atom.
+  driver: Composer first, matching plain-time-values.
+  approved_by: Michael (pitch session Q5, 2026-12-04)
+
+- id: m1-error-and-prelude
+  date: "2026-12-04"
+  decision: M1 includes ligeti.error, because duration and pitch raise its exceptions, and starts ligeti.prelude with the M1 aliases (Offset, Multiplier, Ratio, Pitch, PitchClass, Interval, IntervalClass, Key, DrumPitch, Scheme; the ~L sigil arrives with ligeti.shorthand in M3); each later milestone adds its own aliases.
+  driver: M1 cannot pass its contract tests without the error modules, and the prelude's obligations hold at any size.
+  approved_by: Michael (pitch session Q14, 2026-12-04)

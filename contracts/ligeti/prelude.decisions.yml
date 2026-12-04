@@ -1,7 +1,33 @@
 - id: prelude-aliases
   date: "2026-12-04"
-  decision: "use Ligeti aliases Note, Chord, Rest, Skip, MultiMeasureRest, Container, Tuplet, Score, StaffGroup, Staff, Voice, Lyrics, Syllable (Ligeti.Tree.*), Pitch, Interval, PitchClass, DrumPitch (Ligeti.Pitch.*), Markup, Literal, Override, Revert, Setting, Tweak, Indicators (Ligeti.Indicators.*), Select, Mutate, Meter, Rhythm, Shorthand, Formatter, LilypondFile, Compiler, Instruments and Wellformedness. Duration is not aliased by default; opt in with only: [..., :Duration]."
+  decision: "use Ligeti aliases Note, Chord, Rest, Skip, MultiMeasureRest, Container, Tuplet, Score, StaffGroup, Staff, Voice, Lyrics, Syllable (Ligeti.Tree.*), Offset, Multiplier, Ratio (Ligeti.Duration.*), Pitch, Interval, PitchClass, Key, DrumPitch (Ligeti.Pitch.*), Markup, Literal, Override, Revert, Setting, Tweak, Indicators (Ligeti.Indicators.*), Scheme, Select, Mutate, Meter, Rhythm, Shorthand, Formatter, LilypondFile, Compiler, Instruments and Wellformedness. Duration is not aliased by default; opt in with only: [..., :Duration]."
   driver: Namespaced modules (Q85) need a short-name helper to keep scripts readable.
   notes: Duration is left out because Elixir 1.17+ has its own Duration module, and the prelude must never shadow standard-library modules by default (Q92).
   invariant: ligeti.prelude.I1
-  approved_by: Michael (grilling Q85, Q91, Q92, 2026-12-04); alias list proposed by Claude, pending review
+  approved_by: Michael (grilling Q85, Q91, Q92, 2026-12-04; duration session Q1 added Offset, Multiplier and Ratio); alias list proposed by Claude, pending review
+  superseded_by: prelude-aliases-v1
+
+- id: prelude-aliases-v1
+  date: "2026-12-04"
+  decision: "use Ligeti aliases Note, Chord, Rest, Skip, MultiMeasureRest, Container, Tuplet, BeforeGraceContainer, AfterGraceContainer, Score, StaffGroup, Staff, Voice, Lyrics, Syllable, Tree (Ligeti.Tree and Ligeti.Tree.*); Offset, Multiplier, Ratio (Ligeti.Duration.*); Pitch, Interval, IntervalClass, PitchClass, Key, DrumPitch (Ligeti.Pitch and Ligeti.Pitch.*); Markup, Literal, Override, Revert, Setting, Tweak, Indicators (Ligeti.Indicators and Ligeti.Indicators.*); Scheme, Select, Mutate, Meter, Rhythm, Shorthand, Formatter, LilypondFile, Compiler, Instruments, Instrument (Ligeti.Instruments.Instrument) and Wellformedness. It imports exactly one function, Ligeti.Shorthand.sigil_L/2. Duration is opt-in through only:; Ligeti.Error is not aliased. The default list is frozen at 1.0: a later alias is available only through only: until the next major release."
+  driver: Namespaced modules (Q85) need short names to keep scripts readable; a composer should only need aliases for names typed at the start of a line, since nested modules resolve through their parent alias (Rhythm.Makers, Scheme.Var).
+  alternatives:
+    - option: Import nothing, and use Shorthand.parse/1
+      rejected: The shorthand is the most common call in a script; one sigil is worth one import.
+    - option: Alias Error
+      rejected: Too generic a name in user code, and errors are mostly raised and rescued inside ligeti (Michael, prelude session Q6).
+    - option: Allow new default aliases in minor releases
+      rejected: Aliases override earlier ones silently, so a new default alias can repoint a user's own alias without a warning.
+  notes: Duration is left out because Elixir 1.17+ has its own Duration module (Q92). Violation, Names, Rational and the Scheme structs are internal or reached through their parent alias.
+  invariant: ligeti.prelude.I1
+  approved_by: Michael (grilling Q85, Q91, Q92; prelude session Q1, Q4, Q5, Q6, Q7; interval class session Q6, 2026-12-04)
+
+- id: prelude-shortcuts
+  date: "2026-12-04"
+  decision: The Ligeti module offers exactly three shortcuts - to_lilypond/2, write/2 and compile/2 - each taking a score or a LilypondFile (a bare score is wrapped in a default LilypondFile) and delegating to Formatter, LilypondFile and Compiler without adding behaviour.
+  driver: Getting from a score to a PDF should not need three modules in a script (record composer-first).
+  alternatives:
+    - option: Only __using__/1 on the Ligeti module
+      rejected: Minimal, but every script repeats the same three-module pipeline.
+  invariant: ligeti.prelude.I5
+  approved_by: Michael (prelude session Q3, 2026-12-04)

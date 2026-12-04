@@ -57,7 +57,8 @@ These are out of v1.0 and recorded in `system/decisions.yml`:
 
 - **Immutability.** No public function mutates its input. Every transform returns a new value (record `immutable-tree-paths`).
 - **Determinism.** The same tree and options always produce byte-identical `.ly` output, regardless of attach order, map ordering or the BEAM run (record `abjad-site-order`).
-- **Error convention.** Constructors and transforms raise on invalid input, using `Ligeti.Error.Duration`, `Ligeti.Error.Pitch`, `Ligeti.Error.Structure`, `Ligeti.Error.Parse` or `Ligeti.Error.Compiler`. Only the compiler returns `{:ok, _}` / `{:error, _}`. Wellformedness returns a list of violations, and rendering raises `Ligeti.Error.Wellformedness` (record `raise-on-invalid-input`).
+- **Error convention.** Constructors and transforms raise on invalid input, using `Ligeti.Error.Duration`, `Ligeti.Error.Pitch`, `Ligeti.Error.Structure`, `Ligeti.Error.Parse`, `Ligeti.Error.Scheme` or `Ligeti.Error.Compiler`. Only the compiler returns `{:ok, _}` / `{:error, _}`. Wellformedness returns a list of violations, and rendering raises `Ligeti.Error.Wellformedness` (record `raise-on-invalid-input`).
+- **Plain values for time.** Every public function that takes a Duration, Offset or Multiplier also accepts an integer or an `{n, d}` tuple, and converts it with that type's `new/1`. A Ratio parameter accepts `{n, d}` (record `plain-time-values`). Every public function that takes a pitch also accepts an english name string or a pitch number, and one that takes a drum pitch accepts its atom (record `plain-pitch-values`).
 - **Composer first.** When ergonomics for composer-programmers conflict with API minimalism for tool builders, composers win (record `composer-first`).
 
 ## Components
@@ -66,7 +67,7 @@ Each component has its own obligations file in `contracts/ligeti/`.
 
 | Component | Owns |
 |---|---|
-| `ligeti.duration` | rational durations, assignability, dots, tuplet ratios |
+| `ligeti.duration` | the four time types (Duration, Offset, Multiplier, Ratio), assignability, dots, tuplet ratios |
 | `ligeti.pitch` | named/numbered pitches, pitch classes, intervals, quarter-tones, spelling, note-name tables, drum pitches |
 | `ligeti.scheme` | Elixir to LilyPond Scheme value encoding |
 | `ligeti.tree` | node structs, constructors, containment rules, durations of nodes |
@@ -89,7 +90,7 @@ Each component has its own obligations file in `contracts/ligeti/`.
 Each milestone ends with a covenant fire drill: delete one component and
 regenerate it with `mix covenant.regen` (record `milestone-plan`).
 
-1. **M1 Foundations:** duration, pitch, scheme.
+1. **M1 Foundations:** duration, pitch, scheme, error, and the first prelude aliases. The prelude grows with each later milestone.
 2. **M2 Notation:** tree, indicators, formatter, lilypond_file, compiler. Exit: corpus piece 1 (chorale).
 3. **M3 Editing:** shorthand, select, mutate, wellformedness. The measure-based wellformedness rules land with M4, because they need `ligeti.meter`.
 4. **M4 Time:** meter, rhythm (all six makers). Exit: corpus pieces 2 and 3.
@@ -126,4 +127,5 @@ Ideas that are deliberately out of v1 but expected to come:
 - SemVer from 1.0. Before 1.0, anything may change.
 - After 1.0, any byte change to emitted `.ly` for an unchanged tree is a minor release. It needs a changelog entry and a decision record that supersedes the formatter record it changes.
 - Breaking the public API is a major release.
+- The default `use Ligeti` alias list is frozen at 1.0. A new alias is opt-in through `only:` until the next major release (record `prelude-aliases-v1`).
 - License: MIT (record `semver-and-license`).

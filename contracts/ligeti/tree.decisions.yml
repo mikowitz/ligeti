@@ -26,3 +26,10 @@
   notes: Whether LilyPond accepts a multiplied leaf inside a tuplet without warnings is unverified; check it when the wellformedness contract tests are written.
   invariant: ligeti.tree.I2
   approved_by: Michael (grilling Q35, 2026-12-03)
+
+- id: zero-multiplier-skips
+  date: "2026-12-04"
+  decision: Only Skips and MultiMeasureRests may carry a zero multiplier; on a Note, Chord or Rest it raises Ligeti.Error.Structure.
+  driver: A zero multiplier exists for the zero-length skip (s1 * 0) used to attach marks partway through a note; a zero-length sounding note or rest is a mistake.
+  invariant: ligeti.tree.I2
+  approved_by: Michael (duration session Q5, 2026-12-04)

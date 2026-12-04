@@ -1,6 +1,6 @@
 - id: error-modules
   date: "2026-12-04"
-  decision: Errors are one exception module per kind under Ligeti.Error (Duration, Pitch, Structure, Parse, Compiler, Wellformedness), owned by a ligeti.error component.
+  decision: Errors are one exception module per kind under Ligeti.Error (Duration, Pitch, Structure, Parse, Scheme, Compiler, Wellformedness), owned by a ligeti.error component.
   driver: The kinds carry different fields (line/column, exit status, violations), and Structure errors are raised by many components, so they can't belong to any one of them.
   alternatives:
     - option: One Ligeti.Error struct with a kind field
@@ -8,4 +8,30 @@
     - option: Ligeti.<Component>.Error plus a top-level Ligeti.StructureError
       rejected: Breaks the namespacing rule for one module.
   invariant: ligeti.error.I1
-  approved_by: Michael (grilling Q54, Q90, Q90', 2026-12-04)
+  notes: Scheme was added in the scheme session, so encoding errors are not reported as Structure errors.
+  approved_by: Michael (grilling Q54, Q90, Q90', 2026-12-04; scheme session, 2026-12-04)
+
+- id: error-reasons
+  date: "2026-12-04"
+  decision: Every error kind has a required reason atom from a closed, documented list (reasons/0) and an optional detail string; the module builds the message from its fields with one standard sentence per reason. The module, its fields and its reasons are public API (adding a reason is a minor release, removing or renaming one a major release); message wording is not.
+  driver: Callers and contract tests need to tell failures apart without matching message strings, and one sentence per reason keeps messages consistent and testable once.
+  alternatives:
+    - option: Only a value field, with call sites writing their own messages
+      rejected: Failures are distinguishable only by text, and one reason ends up described many ways.
+    - option: Message text as public API
+      rejected: Freezes wording that should be free to improve.
+  notes: "Structure's optional rule field became the required reason. Messages inspect values with limit 20 and rely on each struct's short Inspect form (ligeti.tree.I12), so no message prints a whole score. A bad pitch name or interval string raises Pitch (reasons :unknown_name, :invalid_interval); Parse is only for the shorthand grammar, whose line and column are meaningful. Misusing use Ligeti raises ArgumentError at compile time, following Elixir's convention for macro options."
+  invariant: ligeti.error.I5
+  approved_by: Michael (error session Q1, Q2, Q3, Q5, Q6, Q8, 2026-12-04)
+
+- id: error-propagation
+  date: "2026-12-04"
+  decision: Errors from inner calls propagate unchanged in kind and reason; a function may add a path or detail. Every function except the wellformedness checks stops at the first problem; Structure errors carry the tree path when one is known.
+  driver: Wrapping would hide the real kind from rescue clauses, and collecting several errors would need a second error shape for every constructor when wellformedness already reports everything at once.
+  alternatives:
+    - option: Wrap inner errors in a render_failed Structure error
+      rejected: rescue Ligeti.Error.Duration would no longer catch a duration error raised while rendering.
+    - option: Collect every error a constructor finds
+      rejected: A second error shape everywhere, for a job wellformedness already does.
+  invariant: ligeti.error.I6
+  approved_by: Michael (error session Q4, Q7, Q9, 2026-12-04)

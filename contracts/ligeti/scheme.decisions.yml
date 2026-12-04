@@ -5,5 +5,55 @@
   alternatives:
     - option: Bare numbers and strings, as Abjad writes them (staff-padding = 4.5)
       rejected: Adds a special case (negatives still need #) for cosmetic benefit only.
+  notes: "Time and pitch values encode as #(ly:make-moment n/d) for Duration and Offset, an exact rational (#3/2) for Multiplier, and #(ly:make-pitch octave step alteration) for Pitch, with alterations in whole tones as in LilyPond's scm/lily-library.scm (pitch session Q13)."
   invariant: ligeti.scheme.I1
-  approved_by: Michael (grilling Q19, Q68, 2026-12-04)
+  approved_by: Michael (grilling Q19, Q68, 2026-12-04; pitch session Q13, 2026-12-04)
+
+- id: scheme-evaluated-values
+  date: "2026-12-04"
+  decision: Scheme variables, procedure calls and vectors are structs in the scheme component (Ligeti.Scheme.Var, Call, Vector, alongside Raw), built with var/1, call/2, vector/1 and raw/1. Call arguments are encoded for evaluation, so symbols and lists are quoted there.
+  driver: "Directions (#UP), colours (#red, #(rgb-color 1 0 0)), callbacks and break-visibility vectors (##(#f #t #t)) are common, and sending them all through raw/1 would make raw text the normal case rather than the escape hatch."
+  alternatives:
+    - option: Map :up, :down, :center, :left and :right to the direction constants
+      rejected: Breaks the rule that an atom is a symbol for five names.
+    - option: raw/1 for every constant, call and vector
+      rejected: Unchecked text everywhere for everyday overrides.
+  notes: "Moments and pitches are encoded as calls (ly:make-moment, ly:make-pitch). There is no typed negative rational number; use raw/1, since no known LilyPond property needs one (scheme session Q9). The prelude aliases only Scheme (scheme session Q10)."
+  invariant: ligeti.scheme.I4
+  approved_by: Michael (scheme session Q1, Q2, Q7', Q9, Q10, 2026-12-04)
+
+- id: scheme-quasiquote
+  date: "2026-12-04"
+  decision: A list, pair or vector that contains an evaluated value (Var, Call, Raw, moment or pitch) at any depth is written with quasiquote, and each evaluated value is unquoted with a comma; forms without one keep the plain quote.
+  driver: "Inside a quoted list a variable is read as a symbol and #( as a vector literal, so plain quoting silently produces the wrong value, as in Staff.keyAlterations = #`((6 . ,FLAT) (2 . ,FLAT))."
+  alternatives:
+    - option: Raise when an evaluated value is nested
+      rejected: Rules out documented LilyPond idioms such as custom keyAlterations.
+    - option: Write it as given and leave correctness to the user
+      rejected: A silent wrong-output bug.
+  evidence: The LilyPond Notation Reference, "Key signature", sets keyAlterations with a quasiquoted alist that unquotes FLAT and SHARP. Not yet compiled against 2.26 - check when the scheme contract tests are written.
+  invariant: ligeti.scheme.I3
+  approved_by: Michael (scheme session Q3, 2026-12-04)
+
+- id: scheme-symbol-names
+  date: "2026-12-04"
+  decision: Atoms and var/call names have every underscore turned into a hyphen (:left_align is 'left-align) and must then be valid Scheme symbols, or encoding raises Ligeti.Error.Scheme.
+  driver: LilyPond symbols are kebab-case and quoted atoms are awkward to type in Elixir; an invalid symbol would produce broken Scheme.
+  alternatives:
+    - option: Write atoms exactly as given
+      rejected: Forces :"line-count" everywhere.
+  notes: No LilyPond symbol with an underscore is known; one would need raw/1.
+  invariant: ligeti.scheme.I7
+  approved_by: Michael (scheme session Q4, Q5, 2026-12-04)
+
+- id: scheme-rejects-ambiguous
+  date: "2026-12-04"
+  decision: nil, tuples other than pairs, maps, pids, ports, functions, references and empty raw text raise Ligeti.Error.Scheme. Lists are always encoded as lists, so an alist may repeat a key. Raw text is a Scheme expression without its leading #.
+  driver: "nil could mean #f or '(), and a 3-tuple could mean a list or a vector; guessing hides mistakes. A list's encoding should not depend on what its contents look like."
+  alternatives:
+    - option: Raise for keyword lists with duplicate keys (the earlier I5)
+      rejected: A legitimate alist may repeat a key; the indicator that builds an alist can check its own keys.
+    - option: Raw text includes its leading #
+      rejected: Every other value gets its # from the encoder, and a nested raw value must not carry one.
+  invariant: ligeti.scheme.I8
+  approved_by: Michael (scheme session Q6, Q7, Q8, 2026-12-04)

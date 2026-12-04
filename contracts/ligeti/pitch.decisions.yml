@@ -17,17 +17,118 @@
 
 - id: note-name-tables
   date: "2026-12-03"
-  decision: English and nederlands name tables are pinned to LilyPond 2.26's english.ly and nederlands.ly, quarter-tone names included.
+  decision: English and nederlands name tables are pinned to LilyPond 2.26's define-note-names.scm, quarter-tone names included. Output uses one main form per alteration (nederlands E and A in the short forms es, eses, as, ases); parsing also accepts LilyPond's alternative spellings.
   driver: The emitted names are a persisted format that LilyPond itself interprets.
-  evidence: The LilyPond 2.26 Notation Reference, "Writing pitches", lists the nederlands quarter-tone suffixes ih, eh, isih and eseh.
-  notes: Extract the full tables (including the nederlands irregular forms such as aeh and eeh) from LilyPond 2.26's scm/define-note-names.scm when this component's contract tests are written; until then the irregular forms are unverified.
-  invariant: ligeti.pitch.I8
-  approved_by: Michael (grilling Q34, 2026-12-03)
+  evidence: "LilyPond v2.26.0 scm/define-note-names.scm (english l.378-500, nederlands l.61-135) and scm/lily-library.scm l.43-52 for the alteration constants; read from the v2.26.0 tag on 2026-12-04."
+  notes: "Nederlands E and A have both forms for -200 and -100 cents (eeses/eses, ees/es, aeses/ases, aes/as) and only eeseh, eeh, aeseh, aeh for -150 and -50. There is no eseh or aseh. English alternatives are cx-style double sharps and the long X-sharp / X-flatflat forms. No triple accidentals exist. The earlier draft of the nederlands list was wrong and was corrected in the pitch session (Q15)."
+  invariant: ligeti.pitch.I10
+  approved_by: Michael (grilling Q34, 2026-12-03; pitch session Q15, 2026-12-04)
 
 - id: drum-name-table
   date: "2026-12-03"
-  decision: Drum pitches are exactly the names in LilyPond 2.26's drumPitchNames (scm/drumpitch-init.scm or ly/drumpitch-init.ly).
+  decision: Drum pitches are exactly the 129 names in LilyPond 2.26's drumPitchNames (64 long, 65 short). The form given is kept for output, canonical/1 returns the long name, and inspect shows the canonical name. :tamtam is the canonical name of :tt and is written as tt.
   driver: DrumStaff positions and noteheads are fixed by LilyPond's own table; inventing names would make LilyPond fail to compile.
-  notes: Extract the list from the 2.26 source when this component's contract tests are written.
+  evidence: LilyPond v2.26.0 ly/drumpitch-init.ly, drumPitchNames l.22-152 (read 2026-12-04).
+  notes: "LilyPond maps tt to tamtam but defines no tamtam entry and no MIDI pitch for it, so writing tamtam would not compile. Readable display names (\"bass drum\") were deferred to instrument work after v1 (pitch session Q10')."
+  invariant: ligeti.pitch.I12
+  approved_by: Michael (grilling Q28, 2026-12-03; pitch session Q10', Q12, 2026-12-04)
+
+- id: pitch-cents
+  date: "2026-12-04"
+  decision: A pitch stores its alteration as integer cents (multiples of 50 from -200 to 200 in v1) and any integer octave, with c' in octave 4. cents/1 gives the exact distance from middle C; number/1 gives semitones, an integer when whole and an x.5 float only for a quarter-tone.
+  driver: Floats as stored values break pattern matching and map keys (1 !== 1.0); integer cents are exact and leave room for finer microtones without a breaking change.
+  alternatives:
+    - option: Integer quarter-tones internally, number/1 as int or x.5 (Abjad)
+      rejected: Exact, but would need a breaking change for cents later.
+    - option: Public numbers counted in quarter-tones
+      rejected: Exact, but not how anyone counts.
+  notes: Octaves are unbounded; extremes are LilyPond's and (after v1) instrument ranges' concern (pitch session Q11).
+  invariant: ligeti.pitch.I1
+  approved_by: Michael (pitch session Q1, Q11, 2026-12-04)
+
+- id: spelled-pitch-class
+  date: "2026-12-04"
+  decision: A PitchClass is spelled (letter and alteration, no octave); fs and gf are different pitch classes with the same number.
+  driver: Key signatures need a spelled tonic, and pitch-class set theory is out of scope.
+  invariant: ligeti.pitch.I7
+  approved_by: Michael (pitch session Q2, 2026-12-04)
+
+- id: key-in-pitch
+  date: "2026-12-04"
+  decision: Ligeti.Pitch.Key (a spelled tonic and one of LilyPond's nine modes) lives in the pitch component; the KeySignature indicator wraps it. :minor and :aeolian stay distinct because they print as different \key commands.
+  driver: Respelling in a key, the KeySignature indicator and whole-tree transposition all need the same key value.
+  evidence: LilyPond v2.26.0 ly/scale-definitions-init.ly predefines major, minor, ionian, dorian, phrygian, lydian, mixolydian, aeolian and locrian.
+  invariant: ligeti.pitch.I11
+  approved_by: Michael (pitch session Q3, Q19, 2026-12-04)
+
+- id: interval-steps-cents
+  date: "2026-12-04"
+  decision: An interval stores signed staff steps (0 is a unison) and signed cents; its quality is computed. Its string form is direction, quality, size and an optional quarter-tone mark after the size - +M3, -m6, P1, +P1+ (raised a quarter-tone), -M3~ (lowered a quarter-tone).
+  driver: Two integers make quarter-tone intervals ordinary and transposition two additions; a mark at the end keeps the quality and size readable.
+  alternatives:
+    - option: Abjad's form with the quarter-tone mark between quality and size (+P+1, -M~3)
+      rejected: Michael preferred the mark at the end (pitch session Q16).
+  invariant: ligeti.pitch.I5
+  approved_by: Michael (pitch session Q4, Q16, 2026-12-04)
+
+- id: pitch-equality
+  date: "2026-12-04"
+  decision: Pitch equality is by spelling (bs != c'); compare/2 orders by cents, then staff position; enharmonic?/2 compares sound only.
+  driver: Spelling is part of notation, so two spellings are two different pitches; ordering still needs to be stable and by sound.
   invariant: ligeti.pitch.I9
-  approved_by: Michael (grilling Q28, 2026-12-03)
+  approved_by: Michael (pitch session Q6, 2026-12-04)
+
+- id: respell-modes
+  date: "2026-12-04"
+  decision: One respell(pitch, :sharps | :flats | :default | %Key{}) function. :sharps and :flats are strict about direction, quarter-tones included (cqs under :flats is dtqf); :default uses the default table; a Key prefers spellings from its scale.
+  driver: One function mirrors Mutate.respell/2; an explicit :flats request means flats.
+  alternatives:
+    - option: Four separate respell functions
+      rejected: Four names for one operation.
+    - option: Keep quarter-tones on the nearer letter in :sharps and :flats mode
+      rejected: An explicit request for flats should give flats (Michael, pitch session Q9, Q9').
+  invariant: ligeti.pitch.I4
+  approved_by: Michael (pitch session Q8, Q9, Q9', 2026-12-04)
+
+- id: transpose-fold
+  date: "2026-12-04"
+  decision: When a spelled transposition or inversion would need an alteration beyond a double sharp or flat, the result folds to the enharmonic spelling nearest the target letter within +/-200 cents (cssqs' becomes dqs'); it never raises.
+  driver: LilyPond has no triple accidentals, and one odd note should not abort a whole-tree transposition; the sounding pitch stays exact.
+  alternatives:
+    - option: Raise Ligeti.Error.Pitch
+      rejected: One note could abort a whole-tree Mutate.transpose/2.
+    - option: Allow larger alterations and fail at render time
+      rejected: Moves the error away from its cause.
+  evidence: Abjad v3.31 NamedPitch.simplify() folds the same way and documents LilyPond's double-accidental limit (source/abjad/pitch.py).
+  invariant: ligeti.pitch.I6
+  approved_by: Michael (pitch session Q17, 2026-12-04)
+
+- id: spelled-inversion
+  date: "2026-12-04"
+  decision: Inversion is spelled - invert(p, axis) is transpose(axis, negate(between(axis, p))), so fs' around c' is gf.
+  driver: Inverting the spelled interval keeps the musical spelling, where the default table would not.
+  evidence: Abjad v3.31 Pitch.invert does the same (source/abjad/pitch.py).
+  invariant: ligeti.pitch.I8
+  approved_by: Michael (pitch session Q18, 2026-12-04)
+
+- id: pitch-printing
+  date: "2026-12-04"
+  decision: Pitches print their english name (cs'), pitch classes their name (cs), keys as "fs major", intervals in the interval-steps-cents string form, and drum pitches the form given; inspect shows #Ligeti.Pitch<cs'> and drum pitches by their canonical name.
+  driver: Printed values should be valid ligeti input wherever possible.
+  invariant: ligeti.pitch.I13
+  approved_by: Michael (pitch session Q10, Q10', Q12, 2026-12-04)
+
+- id: interval-class
+  date: "2026-12-04"
+  decision: Ligeti.Pitch.IntervalClass is a spelled interval with no octave and no direction - steps 0-6 and cents, always measured upward, so negating one gives its complement. It is what PitchClass.between/2 returns; transposing a Pitch by one raises, because a pitch needs a direction and an octave.
+  driver: Spelled pitch classes need a spelled distance between them; without an octave, direction carries no information, and keeping it would give two values (-M3, +m6) for one relation.
+  alternatives:
+    - option: The set-theory interval class (ic 0-6, a number)
+      rejected: Set theory is out of scope for now (record core-plus-rhythm-makers); it can come later under its own name.
+    - option: Keep direction, as Abjad's NamedIntervalClass does
+      rejected: Two values for the same relation.
+    - option: Transpose a Pitch upward by the smallest matching interval
+      rejected: Silently picks a direction and an octave.
+  notes: Augmented and diminished unisons keep zero steps, so their cents may be negative (d1 is -100).
+  invariant: ligeti.pitch.I15
+  approved_by: Michael (interval class session Q1-Q6, 2026-12-04)

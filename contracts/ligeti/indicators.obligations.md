@@ -14,7 +14,7 @@ or `:neutral`), and its LilyPond text. The formatter places that text, and
 this component produces it.
 
 ### ligeti.indicators.I1 — The v1 catalogue
-- **scope:** `Ligeti.Indicators.Indicator` constructors
+- **scope:** the catalogue constructor functions on `Ligeti.Indicators` (for example `Indicators.dynamic(:p)` and `Indicators.clef(:treble)`), which return `Ligeti.Indicators.Indicator` structs
 - **must:** provide exactly these indicators:
   clef, time signature, key signature, dynamic (including sfz, fp, niente and the other LilyPond dynamics), articulation, fermata, tie, repeat tie, slur, phrasing slur, hairpin, manual beam, metronome/tempo mark, rehearsal mark, bar line, markup, stem tremolo, glissando, ottava, sustain pedal, trill, trill span, pitched trill, arpeggio, harmonic, notehead style, staff change, breath mark, text spanner, melisma/melisma-end, after-grace marker.
   Each constructor raises `Ligeti.Error.Structure` for values LilyPond would reject (an unknown clef or dynamic name, a time signature with a non-power-of-two denominator)

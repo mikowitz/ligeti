@@ -26,7 +26,7 @@ lasts exactly as long as the division.
 
 ### ligeti.rhythm.I2 — Every maker fills its divisions exactly
 - **scope:** `Ligeti.Rhythm.Makers.note/2`, `talea/2`, `even_division/2`, `tuplet/2`, `accelerando/2`, `incised/2`
-- **must:** return exactly one Container or Tuplet per input division, in order, each with `Ligeti.Tree.duration/1` equal to its division. Every leaf is assignable. Property-tested over random divisions and maker parameters
+- **must:** return exactly one Container or Tuplet per input division, in order, each with `Ligeti.Tree.duration/1` equal in value to its division (`compare/2` returns `:eq`). Every leaf is assignable. Property-tested over random divisions and maker parameters
 - **kind:** functional
 - **status:** active
 
@@ -45,7 +45,7 @@ lasts exactly as long as the division.
 
 ### ligeti.rhythm.I5 — accelerando
 - **scope:** `Ligeti.Rhythm.Makers.accelerando/2` (`start`, `stop`, `written` durations)
-- **must:** fill each division with notes of the `written` duration whose actual durations interpolate exponentially from `start` to `stop`, scaled so their sum equals the division exactly. Use per-leaf multipliers inside a 1:1 tuplet, beam the notes, and attach a `\featherDurations` literal with the ratio stop/start. A division too short for two notes falls back to `note`
+- **must:** fill each division with notes of the `written` duration whose actual durations interpolate exponentially from `start` to `stop`, scaled so their sum equals the division exactly. The interpolation may use floats internally: each value is rounded to the nearest 1/1024 and the last note absorbs the remainder, so every stored value is an integer rational. Use per-leaf multipliers inside a 1:1 tuplet, beam the notes, and attach a `\featherDurations` literal with the ratio stop/start. A division too short for two notes falls back to `note`
 - **kind:** functional
 - **record:** accelerando-interpolation
 - **status:** active

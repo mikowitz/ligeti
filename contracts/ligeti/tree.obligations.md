@@ -21,10 +21,11 @@ pointers (record `immutable-tree-paths`).
 - **kind:** functional
 - **status:** active
 
-### ligeti.tree.I2 — Any leaf may carry a positive multiplier
+### ligeti.tree.I2 — Any leaf may carry a multiplier, and only skips and multi-measure rests may carry zero
 - **scope:** the `multiplier:` option on every leaf constructor, `Ligeti.Tree.duration/1`
-- **must:** accept any positive `Duration` as a multiplier (default 1). A leaf's duration is written duration × multiplier, so `Skip.new(1, multiplier: {5, 8})` lasts 5/8. A zero or negative multiplier raises `Ligeti.Error.Duration`
+- **must:** accept a `Ligeti.Duration.Multiplier`, or anything `Multiplier.new/1` accepts (default 1). A leaf lasts its written duration × its multiplier, so `Skip.new(1, multiplier: {5, 8})` lasts 5/8 and `Skip.new(1, multiplier: 0)` lasts 0/1. A zero multiplier on a Note, Chord or Rest raises `Ligeti.Error.Structure`
 - **kind:** functional
+- **record:** zero-multiplier-skips
 - **status:** active
 
 ### ligeti.tree.I3 — Chords hold one or more distinct pitches, kept sorted
@@ -50,8 +51,9 @@ pointers (record `immutable-tree-paths`).
 
 ### ligeti.tree.I5 — Node duration is computed, never stored
 - **scope:** `Ligeti.Tree.duration/1`
-- **must:** return written × multiplier for a leaf, 0 for grace containers and their contents, the sum of children for a sequential container or context, the maximum of children for a simultaneous one, and the content sum × ratio multiplier for a tuplet. Syllables and Lyrics have duration 0
+- **must:** return a `Ligeti.Duration.Offset` (zero is possible, so never a Duration): written × multiplier for a leaf, 0 for grace containers and their contents, the sum of children for a sequential container or context, the maximum of children for a simultaneous one, and the content sum × ratio multiplier for a tuplet. Syllables and Lyrics have duration 0
 - **kind:** functional
+- **record:** node-length-is-offset
 - **status:** active
 
 ### ligeti.tree.I6 — Tuplets have a positive ratio and at least one child
@@ -90,4 +92,12 @@ pointers (record `immutable-tree-paths`).
 - **scope:** every node struct
 - **must:** contain only plain data (no functions, pids or references), so two trees built the same way are `==` and survive `:erlang.term_to_binary/1` round trips unchanged
 - **kind:** functional
+- **status:** active
+
+### ligeti.tree.I12 — Nodes inspect in a short form
+- **scope:** the `Inspect` implementations of every `Ligeti.Tree.*` node
+- **must:** a leaf inspects as its shorthand, such as `#Ligeti.Tree.Note<cs'4>` or `#Ligeti.Tree.Rest<r8.>`. A container or context inspects as its kind, its name if it has one, and its child count, such as `#Ligeti.Tree.Staff<"Violin" 3 children>`, and never prints its children. A full dump is still available with `IEx.Info` or `inspect(node, structs: false)`
+- **why:** Error messages and IEx output must stay readable for a 400-bar score (record `error-reasons`)
+- **kind:** functional
+- **record:** error-reasons
 - **status:** active

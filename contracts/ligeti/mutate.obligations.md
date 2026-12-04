@@ -52,7 +52,7 @@ key-signature indicators along with the pitches.
 - **status:** active
 
 ### ligeti.mutate.I7 — Whole-tree transposition and respelling
-- **scope:** `Ligeti.Mutate.transpose/2` (tree, interval or semitones), `Ligeti.Mutate.respell/2` (tree, `:sharps | :flats | :default`)
-- **must:** transpose every pitch of every Note and Chord, any pitched-trill pitch, and every key-signature indicator (its tonic transposed by the same interval). Drum pitches, rests and skips stay unchanged. Respelling never changes a pitch's number
+- **scope:** `Ligeti.Mutate.transpose/2` (tree, interval or semitones), `Ligeti.Mutate.respell/2` (tree, `:sharps | :flats | :default | %Ligeti.Pitch.Key{}`)
+- **must:** transpose every pitch of every Note and Chord, any pitched-trill pitch, and every key-signature indicator (its tonic transposed by the same interval). Drum pitches, rests and skips stay unchanged. Respelling follows `Ligeti.Pitch.respell/2` and never changes a pitch's cents
 - **kind:** functional
 - **status:** active

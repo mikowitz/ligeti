@@ -26,4 +26,5 @@ ligeti-*.tar
 rebar3.crashdump
 
 contracts/coverage.static.json
+contracts/coverage.json
 

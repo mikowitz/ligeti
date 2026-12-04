@@ -25,3 +25,11 @@
   notes: Check against Abjad v3.31 rmakers accelerando (interpolation and rounding) when the contract tests are written.
   invariant: ligeti.rhythm.I5
   approved_by: Michael (grilling Q81, 2026-12-04)
+
+- id: floats-only-in-makers
+  date: "2026-12-04"
+  decision: The four time types hold and compute with integers only. A rhythm-maker may compute with floats internally only when the maths is irrational (accelerando's exponential interpolation), and must round deterministically to integer rationals before building any value - to the nearest 1/1024, with the last note absorbing the remainder so the division is filled exactly.
+  driver: Golden files need byte-identical output, and the duration types' guarantees depend on exact values.
+  notes: The rounding unit (1/1024) is a proposal; compare it with Abjad v3.31 rmakers accelerando in the rhythm session (unverified).
+  invariant: ligeti.rhythm.I5
+  approved_by: Michael (duration session Q14, 2026-12-04)

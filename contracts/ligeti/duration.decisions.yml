@@ -14,8 +14,9 @@
   date: "2026-12-03"
   decision: Tuplet ratios keep the numbers the composer gave (6:4 is not 3:2) and render as \tuplet n/d.
   driver: LilyPond prints the ratio's numbers, so reducing them would change the notation.
+  notes: "Ratio.fit/2 chooses printed numbers from the content's written durations, using the largest unit that divides every content duration and the target (six 1/16s in 1/4 give 6:4). An earlier draft (duration session Q18) took the content as a single Duration, which cannot give 6:4 because a Duration is reduced."
   invariant: ligeti.duration.I7
-  approved_by: Michael (grilling Q67, 2026-12-04)
+  approved_by: Michael (grilling Q67, 2026-12-04; duration session Q16, Q18, Q19, 2026-12-04)
 
 - id: own-rational-type
   date: "2026-12-03"
@@ -26,3 +27,99 @@
       rejected: A runtime dependency for about 100 lines, with invariants ligeti doesn't control.
   invariant: ligeti.duration.I1
   approved_by: Michael (grilling Q13, 2026-12-03)
+  superseded_by: four-time-types
+
+- id: four-time-types
+  date: "2026-12-04"
+  decision: "Musical time is four integer-only types: Duration (positive, reduced), Offset (any sign, reduced), Multiplier (zero or more, reduced) and Ratio (positive, unreduced). They are Ligeti.Duration, Ligeti.Duration.Offset, Ligeti.Duration.Multiplier and Ligeti.Duration.Ratio, and they share one internal module, Ligeti.Duration.Rational (moduledoc false), for gcd, normalising and exact arithmetic."
+  driver: Each kind of time value has different rules for sign and reduction, and a separate type for each catches a misuse where it is written. Floats cannot represent 1/3.
+  alternatives:
+    - option: One signed rational type for everything, as in Abjad
+      rejected: Negative or zero lengths would only be caught when a leaf is built, far from the mistake.
+    - option: Top-level modules (Ligeti.Offset, Ligeti.Ratio)
+      rejected: Modules are namespaced by component (record component-directories).
+    - option: A protocol or wrapping structs for the shared arithmetic
+      rejected: A hidden helper module is simpler.
+  notes: "Node lengths are Offsets, because they can be zero (record node-length-is-offset). Floats may appear inside a rhythm-maker only when unavoidable (record floats-only-in-makers)."
+  invariant: ligeti.duration.I1
+  approved_by: Michael (duration session outline, Q1, Q2, Q15, 2026-12-04)
+
+- id: duration-strictly-positive
+  date: "2026-12-04"
+  decision: A Duration is always greater than zero. Duration arithmetic whose result is zero or negative raises Ligeti.Error.Duration, so calculations that can reach zero use Offsets and convert back with Duration.new/1, which checks the sign.
+  driver: Without the positive rule, Duration and Offset would be the same type under two names. A negative division or split point should raise where it was written.
+  alternatives:
+    - option: Duration.subtract/2 always returns an Offset
+      rejected: The other Duration operations stay closed, so subtract would be the one exception.
+    - option: Merge Duration and Offset and check positivity at leaves, divisions and split points
+      rejected: Errors are caught later and further from their cause.
+    - option: Allow negative Durations and check at leaf creation or rendering, as Abjad does
+      rejected: Same problem; a leaf's assignability check only covers leaves.
+  invariant: ligeti.duration.I3
+  approved_by: Michael (duration session Q3, Q3', 2026-12-04)
+
+- id: node-length-is-offset
+  date: "2026-12-04"
+  decision: How long a node lasts (Ligeti.Tree.duration/1) is an Offset, because it can be zero, as for an empty container, a grace container or s1*0. A Duration is reserved for positive requested lengths - written note values, divisions and split points.
+  driver: A strictly positive Duration cannot represent a zero-length node.
+  alternatives:
+    - option: Allow zero Durations
+      rejected: Contradicts duration-strictly-positive.
+    - option: Return nil for a zero-length node
+      rejected: Every caller would need a nil check before doing arithmetic.
+  invariant: ligeti.tree.I5
+  approved_by: Michael (duration session Q4, 2026-12-04)
+
+- id: multiplier-reduced
+  date: "2026-12-04"
+  decision: A Multiplier is a reduced scale factor of zero or more applied to one leaf (c4 * 2/3, R1 * 7/8, s1 * 0). Scaling a group of notes is a tuplet's job and uses a Ratio, and Ratio.multiplier/1 returns a reduced Multiplier.
+  driver: A multiplier only appears in the .ly source and prints nothing on the page, and ligeti prefers consistent internal rules over a hand-written look (record scheme-value-forms, Q68).
+  alternatives:
+    - option: Keep the composer's numbers (R1 * 12/8)
+      rejected: Needs value equality alongside structural equality, for a difference that is never seen on the page.
+  notes: Zero is allowed only for skips and multi-measure rests (record zero-multiplier-skips).
+  invariant: ligeti.duration.I1
+  approved_by: Michael (duration session Q5, Q6, Q6', 2026-12-04)
+
+- id: mixed-time-arithmetic
+  date: "2026-12-04"
+  decision: "Arithmetic across the time types is limited to a fixed table: Offset +/- Duration or Offset gives an Offset; Duration x Multiplier gives a Duration; Offset x Multiplier gives an Offset; Duration or Offset x Ratio scales by d/n and keeps the left type; Multiplier x Multiplier gives a Multiplier; Duration / Duration gives a Multiplier; Duration / positive integer gives a Duration; Offset / Offset gives a signed {n, d} tuple. Every other combination raises."
+  driver: The rhythm and meter code needs these exact combinations, and a closed table makes a type mistake raise where it is written.
+  alternatives:
+    - option: A fifth, signed scalar type for Offset / Offset
+      rejected: Only that one function needs it, and a plain tuple is enough.
+  invariant: ligeti.duration.I4
+  approved_by: Michael (duration session Q9, Q13, 2026-12-04)
+
+- id: cross-type-compare
+  date: "2026-12-04"
+  decision: compare/2 in Duration, Offset and Multiplier accepts any of those three and compares by rational value. Ratio is not an amount of time, so it has no compare/2 and its equality is structural.
+  driver: Rhythm and meter code compares node lengths (Offsets) with divisions (Durations) all the time, and requiring conversions everywhere would bury the logic.
+  alternatives:
+    - option: Same-type comparison only
+      rejected: Every comparison would need an explicit conversion first.
+  invariant: ligeti.duration.I10
+  approved_by: Michael (duration session Q7, Q19, 2026-12-04)
+
+- id: time-value-printing
+  date: "2026-12-04"
+  decision: Duration and Offset always print as n/d (4/1, 0/1, -3/8) because they are musical time. Multiplier prints in its shortest form (0, 2, 3/2) because it is a scale factor. Ratio prints as n:d.
+  driver: Time values look like time and scale factors look like numbers, and the colon makes a Ratio impossible to mistake for a fraction.
+  alternatives:
+    - option: n/d for all three fraction types
+      rejected: A multiplier of 2 is a number, not a time (Michael, Q11').
+  invariant: ligeti.duration.I9
+  approved_by: Michael (duration session Q11, Q11', 2026-12-04)
+
+- id: struct-literals-unsupported
+  date: "2026-12-04"
+  decision: new/1 and new/2 are the only supported way to build the four time types. Reading and pattern-matching their numerator and denominator fields is supported, but writing a struct literal is not, and nothing checks for it.
+  driver: "Composers will want to match on %Duration{denominator: 8}, which @opaque types would forbid; checking the rules in every function costs time for a misuse the docs already warn against."
+  alternatives:
+    - option: "@opaque types"
+      rejected: Blocks pattern matching on the fields.
+    - option: Check the rules at the start of every public function
+      rejected: Slow, and out of proportion to the risk.
+  notes: The pitch component follows the same policy (ligeti.pitch.I14, pitch session Q7).
+  invariant: ligeti.duration.I11
+  approved_by: Michael (duration session Q17, 2026-12-04; pitch session Q7, 2026-12-04)
