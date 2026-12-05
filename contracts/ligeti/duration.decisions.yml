@@ -123,3 +123,11 @@
   notes: The pitch component follows the same policy (ligeti.pitch.I14, pitch session Q7).
   invariant: ligeti.duration.I11
   approved_by: Michael (duration session Q17, 2026-12-04; pitch session Q7, 2026-12-04)
+
+- id: duration-error-reasons
+  date: "2026-12-04"
+  decision: "Ligeti.Error.Duration has exactly seven reasons - invalid_input (floats, non-integer parts, any other term, and an empty tuplet for Ratio.fit/2), zero_denominator, not_positive (Duration or Ratio parts zero or negative, including Duration arithmetic that reaches zero and division of a Duration by a negative integer), negative (a Multiplier below zero), not_assignable, division_by_zero and unsupported_operation (a combination outside the mixed-arithmetic table, Duration x Duration included, or a Ratio given to compare/2). The error's value is the input exactly as given."
+  driver: The contract tests need one fixed reason for each failure, and the input as given is what the caller recognises.
+  notes: Settled when the duration contract tests were written (2026-12-04). The same session fixed I3, which had listed Duration.multiply/2 as same-type arithmetic although the I4 table never allowed Duration x Duration.
+  invariant: ligeti.duration.I2
+  approved_by: Michael (duration tests review, 2026-12-04)

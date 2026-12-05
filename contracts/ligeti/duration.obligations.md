@@ -33,35 +33,39 @@ The first three are kept in lowest terms, so values that are equal compare equal
 
 ### ligeti.duration.I2 — Constructors accept integers, pairs and the other time types, and nothing else
 - **scope:** `new/1` and `new/2` of `Duration`, `Offset`, `Multiplier` and `Ratio`
-- **must:** `new/2` takes two integers. `new/1` takes an integer, an `{n, d}` tuple of integers, or a value of the same type. The Duration, Offset and Multiplier constructors also convert from each other by rational value: `Offset.new(duration)` always succeeds, `Duration.new(offset)` succeeds only for a positive offset, and `Multiplier.new(offset)` only for a non-negative one. `Ratio.new/1` takes only `{n, d}` or a Ratio. Raise `Ligeti.Error.Duration` for a zero denominator, a float, any non-integer part, or a value outside the type's sign rule (for example `Duration.new(0)` or `Ratio.new(3, 0)`)
+- **must:** `new/2` takes two integers. `new/1` takes an integer, an `{n, d}` tuple of integers, or a value of the same type. The Duration, Offset and Multiplier constructors also convert from each other by rational value: `Offset.new(duration)` always succeeds, `Duration.new(offset)` succeeds only for a positive offset, and `Multiplier.new(offset)` only for a non-negative one. `Ratio.new/1` takes only `{n, d}` or a Ratio. Raise `Ligeti.Error.Duration`, with the input exactly as given as its `value` (so `Duration.new(1, 0)` reports `{1, 0}`), and reason:
+  - `:zero_denominator` for a zero denominator (`Ratio.new(3, 0)`);
+  - `:invalid_input` for a float, any non-integer part, or any other term (a string, `nil`, a list, a map, a tuple that isn't a pair, or for `Ratio.new/1` another time type);
+  - `:not_positive` for a Duration or Ratio part that is zero or negative (`Duration.new(0)`);
+  - `:negative` for a Multiplier below zero
 - **kind:** functional
 - **record:** duration-strictly-positive
 - **status:** active
 
 ### ligeti.duration.I3 — Arithmetic within a type is exact and stays inside the type
-- **scope:** `Duration.add/2`, `subtract/2`, `multiply/2`, `sum/1`. `Offset.add/2`, `subtract/2`, `negate/1`, `abs/1`, `sum/1`. `Multiplier.multiply/2`
-- **must:** compute the exact rational result (property-tested against an independent fraction model) and return the same type. A Duration operation whose result is zero or negative raises `Ligeti.Error.Duration`, and so does `Duration.sum([])`, so a calculation that can reach zero or go negative must be done in Offsets. `Offset.sum([])` is `0/1`
+- **scope:** `Duration.add/2`, `subtract/2`, `sum/1`. `Offset.add/2`, `subtract/2`, `negate/1`, `abs/1`, `sum/1`. `Multiplier.multiply/2`
+- **must:** compute the exact rational result (property-tested against an independent fraction model) and return the same type. There is no Duration × Duration: `Duration.multiply/2` takes only a Multiplier or a Ratio (I4). A Duration operation whose result is zero or negative raises `Ligeti.Error.Duration` with reason `:not_positive`, and so does `Duration.sum([])`, so a calculation that can reach zero or go negative must be done in Offsets. `Offset.sum([])` is `0/1`
 - **kind:** functional
 - **record:** duration-strictly-positive
 - **status:** active
 
 ### ligeti.duration.I4 — Mixed arithmetic follows one fixed table
 - **scope:** the mixed-type clauses of `add/2`, `subtract/2`, `multiply/2` and `divide/2` in `Duration` and `Offset`, and `Multiplier.multiply/2`
-- **must:** support exactly these combinations, and raise `Ligeti.Error.Duration` for any other:
+- **must:** support exactly these combinations, and raise `Ligeti.Error.Duration` with reason `:unsupported_operation` for any other, Duration × Duration and Offset × Offset included:
 
   | Left | Op | Right | Result |
   |---|---|---|---|
   | Offset | + / − | Duration or Offset | Offset |
-  | Duration | × | Multiplier | Duration (a zero multiplier raises) |
+  | Duration | × | Multiplier | Duration (a zero multiplier raises `:not_positive`) |
   | Offset | × | Multiplier | Offset |
   | Duration or Offset | × | Ratio | the left type, scaled by d/n |
   | Multiplier | × | Multiplier | Multiplier |
   | Duration | ÷ | Duration | Multiplier (`3/4 ÷ 1/8 == 6`) |
-  | Duration | ÷ | positive integer | Duration |
+  | Duration | ÷ | positive integer | Duration (a negative integer raises `:not_positive`) |
   | Offset | ÷ | non-zero integer | Offset |
   | Offset | ÷ | non-zero Offset | `{n, d}` integer tuple in lowest terms, denominator > 0 |
 
-  Dividing by zero raises
+  Dividing by zero (the integer 0 or a zero Offset) raises with reason `:division_by_zero`
 - **kind:** functional
 - **record:** mixed-time-arithmetic
 - **status:** active
@@ -76,13 +80,13 @@ The first three are kept in lowest terms, so values that are equal compare equal
 
 ### ligeti.duration.I6 — Assignable durations render to a LilyPond duration token
 - **scope:** `Ligeti.Duration.lilypond_token/1`, `dots/1`, `base/1`
-- **must:** for an assignable duration, return the base token followed by one `.` per dot: `1/4 → "4"`, `3/8 → "4."`, `7/16 → "4.."`, `2 → "\\breve"`, `3 → "\\breve."`, `4 → "\\longa"`, `8 → "\\maxima"`, `1/1024 → "1024"`. Raise `Ligeti.Error.Duration` for a non-assignable duration
+- **must:** for an assignable duration, return the base token followed by one `.` per dot: `1/4 → "4"`, `3/8 → "4."`, `7/16 → "4.."`, `2 → "\\breve"`, `3 → "\\breve."`, `4 → "\\longa"`, `8 → "\\maxima"`, `1/1024 → "1024"`. Raise `Ligeti.Error.Duration` with reason `:not_assignable` for a non-assignable duration
 - **kind:** persisted-format
 - **status:** active
 
 ### ligeti.duration.I7 — Ratios are kept unreduced, and fit/2 picks printed numbers by one rule
 - **scope:** `Ligeti.Duration.Ratio.new/1,2`, `multiplier/1`, `fit/2`
-- **must:** keep a ratio n:d exactly as given (6:4 stays 6:4). `multiplier/1` returns the reduced Multiplier d/n (`multiplier(new(6, 4)) == Multiplier.new(2, 3)`). `fit(contents, target)` takes the written Durations of the tuplet's contents (a list) and the target Duration. It uses as its unit the largest duration that divides every content duration and the target, and returns (sum of contents ÷ unit):(target ÷ unit) unreduced. In a 1/4 target: six 1/16s give 6:4, three 1/8s give 3:2, and 1/4 + 1/16 gives 5:4. Ratio has no `compare/2`, and its equality is structural
+- **must:** keep a ratio n:d exactly as given (6:4 stays 6:4). `multiplier/1` returns the reduced Multiplier d/n (`multiplier(new(6, 4)) == Multiplier.new(2, 3)`). `fit(contents, target)` takes the written Durations of the tuplet's contents (a list) and the target Duration. It uses as its unit the largest duration that divides every content duration and the target, and returns (sum of contents ÷ unit):(target ÷ unit) unreduced. In a 1/4 target: six 1/16s give 6:4, three 1/8s give 3:2, and 1/4 + 1/16 gives 5:4. An empty contents list raises `Ligeti.Error.Duration` with reason `:invalid_input`. Ratio has no `compare/2`, and its equality is structural
 - **why:** LilyPond prints the ratio's own numbers, so `\tuplet 6/4` and `\tuplet 3/2` look different on the page
 - **kind:** functional
 - **record:** tuplet-ratio-unreduced
@@ -108,7 +112,7 @@ The first three are kept in lowest terms, so values that are equal compare equal
 
 ### ligeti.duration.I10 — Comparison is a total order by rational value across the three time types
 - **scope:** `compare/2` of `Duration`, `Offset` and `Multiplier`, and `Enum.sort/2` with any of those modules
-- **must:** accept any mix of Duration, Offset and Multiplier and return `:lt`, `:eq` or `:gt` by rational value, so `Enum.sort(values, Ligeti.Duration.Offset)` orders a mixed list by value. A Ratio argument raises `Ligeti.Error.Duration`
+- **must:** accept any mix of Duration, Offset and Multiplier and return `:lt`, `:eq` or `:gt` by rational value, so `Enum.sort(values, Ligeti.Duration.Offset)` orders a mixed list by value. A Ratio argument raises `Ligeti.Error.Duration` with reason `:unsupported_operation`
 - **kind:** functional
 - **record:** cross-type-compare
 - **status:** active

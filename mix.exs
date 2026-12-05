@@ -11,6 +11,14 @@ defmodule Ligeti.MixProject do
     ]
   end
 
+  def cli do
+    [
+      preferred_envs: [
+        "test.interactive": :test
+      ]
+    ]
+  end
+
   # Run "mix help compile.app" to learn about applications.
   def application do
     [
@@ -21,7 +29,9 @@ defmodule Ligeti.MixProject do
   # Run "mix help deps" to learn about dependencies.
   defp deps do
     [
-      {:covenant, "~> 0.2", only: [:dev, :test], runtime: false}
+      {:covenant, "~> 0.2", only: [:dev, :test], runtime: false},
+      {:mix_test_interactive, "~> 6.0", only: [:test], runtime: false},
+      {:stream_data, "~> 1.4", only: [:dev, :test]}
     ]
   end
 end
