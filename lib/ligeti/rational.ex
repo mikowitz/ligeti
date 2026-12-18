@@ -1,9 +1,11 @@
 defmodule Ligeti.Rational do
+  @moduledoc false
+
   defstruct [:num, :den]
 
   def new(n, d \\ 1)
 
-  def new(_, 0), do: {:error, :zero_denominator}
+  def new(n, 0) when is_integer(n), do: {:error, :zero_denominator}
 
   def new(n, d) when is_integer(n) and is_integer(d) do
     g = Integer.gcd(n, d)
@@ -18,8 +20,11 @@ defmodule Ligeti.Rational do
 
   def new!(n, d) do
     case new(n, d) do
-      {:ok, rat} -> rat
-      {:error, _} -> raise ArgumentError
+      {:ok, rat} ->
+        rat
+
+      {:error, reason} ->
+        raise ArgumentError, message: "cannot build Ligeti.Rational, reason: #{inspect(reason)}"
     end
   end
 

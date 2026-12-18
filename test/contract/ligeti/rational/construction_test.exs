@@ -40,7 +40,10 @@ defmodule Ligeti.Rational.ConstructionContractTest do
   property "a zero denominator is an error from new/2 and raises from new!/2" do
     check all n <- any_integer() do
       assert Rational.new(n, 0) == {:error, :zero_denominator}
-      assert_raise ArgumentError, fn -> Rational.new!(n, 0) end
+
+      assert_raise ArgumentError, "cannot build Ligeti.Rational, reason: :zero_denominator", fn ->
+        Rational.new!(n, 0)
+      end
     end
   end
 
@@ -61,6 +64,8 @@ defmodule Ligeti.Rational.ConstructionContractTest do
       assert_raise FunctionClauseError, fn -> Rational.new(1, bad) end
       assert_raise FunctionClauseError, fn -> Rational.new!(bad, 1) end
       assert_raise FunctionClauseError, fn -> Rational.new!(1, bad) end
+      assert_raise FunctionClauseError, fn -> Rational.new(bad, 0) end
+      assert_raise FunctionClauseError, fn -> Rational.new!(bad, 0) end
     end
   end
 end

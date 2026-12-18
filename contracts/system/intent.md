@@ -11,6 +11,7 @@ its ergonomics, its mutable object graph and its parent pointers.
 | Rev | Date | Change | Driver |
 |---|---|---|---|
 | 1 | 2026-12-17 | Initial shape, architecture, API and V1 component list | Design session (Michael) |
+| 2 | 2026-12-18 | Signed Offset without grace displacement; assignability; `new!` error message; LilyPond 2.26 facts | `time` design session (Michael) |
 
 ## Scope
 
@@ -42,8 +43,12 @@ its ergonomics, its mutable object graph and its parent pointers.
   OTP 27.3. CI is not behind Netskope.
 - LilyPond: one pinned stable version, used locally and in CI, and written as
   the default `\version` header. The exact version is chosen when the render
-  component is built (2.24.x was current stable at last check; unverified for
-  today).
+  component is built. Current stable is 2.26.0 (lilypond.org download page,
+  checked 2026-12-18).
+- LilyPond durations: base values run from `\maxima` (8 whole notes, ancient
+  notation only) down to 1024th notes; shorter values only as beamed notes.
+  The number of augmentation dots has no documented limit. Source: Notation
+  Reference, "Durations" (2.24 and 2.26 agree).
 - Covenant `~> 0.2` (dev/test only) for contracts; StreamData for
   properties.
 
@@ -51,17 +56,20 @@ its ergonomics, its mutable object graph and its parent pointers.
 
 ### Package and namespaces
 
-One Hex package, `ligeti`. Public modules live under `Ligeti.Core.*` (the
-notation model) and `Ligeti.LilyPond.*` (formatting, file model, parser,
-rendering). `use Ligeti` aliases the public modules and imports the `~LY`
-sigil, nothing else. `Ligeti.format/1`, `Ligeti.show/1` and `Ligeti.check/1`
+One Hex package, `ligeti`. Each component of the notation model has its own
+namespace named for the component, and its files live in the matching
+directory: `ligeti.time` is `Ligeti.Time.*` in `lib/ligeti/time/`. The
+LilyPond components share `Ligeti.LilyPond.*` (formatting, file model,
+parser, rendering), since the backend is their natural grouping. `use Ligeti`
+aliases the public modules and imports the `~LY` sigil, nothing else. `Ligeti.format/1`, `Ligeti.show/1` and `Ligeti.check/1`
 are called fully qualified.
 
 ### The score tree
 
 A score is an immutable tree of plain structs. Nothing knows its parent.
 
-- Every component implements the `Ligeti.Core.Component` protocol.
+- Every component implements a component protocol owned by `ligeti.tree`
+  (its module name is settled when that component is designed).
 - Context-sensitive facts (offset, parentage, the next leaf, the enclosing
   measure) are computed by walking from the root, or from a derived score
   index built on demand.
@@ -89,16 +97,21 @@ A score is an immutable tree of plain structs. Nothing knows its parent.
 
 - An internal rational module does exact arithmetic.
 - `Duration` is a non-negative reduced rational: a length.
-- `Offset` is a position: a logical offset plus a grace displacement.
-  `Offset + Duration -> Offset` and `Offset - Offset -> Duration`; no other
-  mixing.
-- `Multiplier` is a reduced positive rational used for scaling:
+- `Offset` is a signed position relative to a reference point the caller
+  chooses (by default the start of the score). `Offset ± Duration -> Offset`
+  and `difference(Offset, Offset) -> Duration`; no other mixing.
+- `Multiplier` is a reduced non-negative rational used for scaling:
   `Duration * Multiplier -> Duration`, and multipliers compose.
-- `Ratio` is an unreduced `n:d` pair used for notation (a tuplet's `6:4`).
-  It has no arithmetic; `Ratio.to_multiplier/1` converts it.
+- `Ratio` is an unreduced `actual:normal` pair used for notation (a tuplet's
+  `6:4`: 6 notes in the time of 4). It has no arithmetic;
+  `Ratio.to_multiplier/1` gives `normal/actual`.
+- A duration is assignable when it is a single note value, possibly dotted:
+  `2^k * (2 - 1/2^dots)` for `-10 <= k <= 3` (1024th note to `\maxima`) and
+  any number of dots. `Duration.split/2` breaks other dyadic durations into
+  assignable parts to be tied.
 - A leaf's logical duration is its written duration, times its multiplier,
   times the multipliers of every enclosing tuplet. Grace leaves have zero
-  logical duration and their own grace offsets.
+  logical duration; how their timing is expressed is decided by `tree`.
 
 ### Pitch
 
@@ -109,8 +122,8 @@ numbered form. Transposition preserves spelling.
 
 ### Indicators and spanners
 
-- Indicators are structs implementing the open `Ligeti.Core.Indicator`
-  protocol (the context they scope to; whether they start or stop a spanner,
+- Indicators are structs implementing an open indicator protocol owned by
+  `ligeti.indicators` (the context they scope to; whether they start or stop a spanner,
   and the pair key). Users can define their own.
 - Spanners are paired start/stop indicators on two leaves (`StartSlur` and
   `StopSlur`), as in LilyPond.
@@ -155,7 +168,10 @@ test when the component it constrains is built.
   byte-identical output.
 - **Errors.** Functions that parse or validate outside input come as a pair:
   `new/...` returning `{:ok, value} | {:error, reason}`, and `new!/...`
-  raising. Pure operations on valid values return bare values.
+  raising `ArgumentError` with the message
+  `"cannot build <Module>, reason: <reason>"` (as `Date.new!/3` does). A
+  wrong argument type is a programmer error: it fails a guard with
+  `FunctionClauseError`. Pure operations on valid values return bare values.
 - **Wellformedness is opt-in.** `Ligeti.check/1` returns a list of
   violations and never raises. `format/1` warns on a malformed score but
   still formats it; `render/2` with `strict: true` refuses one.
@@ -177,7 +193,7 @@ Component ids are `ligeti.<name>`. Built in this order:
 | # | Component | Owns | Form |
 |---|---|---|---|
 | 1 | `rational` | Internal exact rational arithmetic | light |
-| 2 | `time` | `Duration`, `Offset`, `Multiplier`, `Ratio`; whether a duration can be written as one note (with dots); splitting durations that can't into tied chains | light |
+| 2 | `time` | `Duration`, `Offset`, `Multiplier`, `Ratio`; assignability; splitting durations into assignable parts | light |
 | 3 | `pitch` | `Pitch`, `Accidental`, `Interval`; spelled transposition | light |
 | 4 | `indicators` | `Indicator` protocol and the V1 catalog | light |
 | 5 | `leaves` | `Note`, `Chord`, `NoteHead`, `Rest`, `Skip`, `MultimeasureRest`; attach/detach, tweaks, overrides, settings, literals, multiplier | light |

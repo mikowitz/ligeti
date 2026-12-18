@@ -63,6 +63,7 @@
     - option: Abjad's NonreducedFraction and NonreducedRatio
       rejected: Ratio is the only unreduced type; everything else reduces.
   notes: Leaf multipliers reduce, so R1*6/8 formats back as R1*3/4; the model round-trip still holds.
+  superseded_by: time-types
   approved_by: Michael (2026-12-17)
 
 - id: leaf-multiplier
@@ -90,6 +91,7 @@
       rejected: No second consumer of the core exists yet.
     - option: use Ligeti also imports format/show/check
       rejected: Top-level helpers would clash with user code; they are called as Ligeti.format/1 and so on.
+  superseded_by: component-namespaces
   approved_by: Michael (2026-12-17)
 
 - id: format-and-render
@@ -267,3 +269,45 @@
   decision: Four test layers (contract, unit, integration, end-to-end); end-to-end tests render with a real pinned lilypond, are tagged e2e, run by default, and fail loudly when lilypond is missing.
   driver: A silently skipped end-to-end suite is no end-to-end suite, and mocked collaborators are not used.
   approved_by: Michael (2026-12-17)
+
+- id: time-types
+  date: "2026-12-18"
+  decision: "Four public time types over the internal rational arithmetic: Duration (a length, never negative), Offset (a signed position relative to a reference point the caller chooses, by default the start of the score), Multiplier (a reduced positive scale factor) and Ratio (an unreduced actual:normal pair for tuplet notation). Offset plus or minus Duration gives Offset, the difference of two Offsets gives a Duration, and nothing else mixes them. Offset carries no grace displacement; grace timing is decided by the tree component."
+  driver: "Negative offsets are needed for positions before a reference point, and grace timing is the one part of the time model not yet designed."
+  alternatives:
+    - option: "Offset as a logical position plus a grace displacement (own-time-types)"
+      rejected: "A signed displacement cannot be a Duration, and its meaning belongs to the tree component."
+    - option: "Offset never negative, measured from the start of the score"
+      rejected: "Michael chose signed offsets relative to a caller-chosen reference point."
+    - option: "One subtract function for both Offset minus Duration and Offset minus Offset"
+      rejected: "The return type would depend on the argument type; Offset minus Offset is named difference."
+  notes: "Leaf multipliers reduce, so R1*6/8 formats back as R1*3/4; the model round-trip still holds."
+  depends_on: own-time-types
+  approved_by: Michael (2026-12-18)
+
+- id: new-bang-error-message
+  date: "2026-12-18"
+  decision: "Every new! raises ArgumentError with the message \"cannot build <Module>, reason: <reason>\", where <Module> is the inspected module name and <reason> the inspected error atom that new returns."
+  driver: "A caller who needs the reason as data matches on new; new! carries it only for people reading the error. Date.new! in the Elixir standard library does the same."
+  alternatives:
+    - option: "A custom exception with a reason field"
+      rejected: "Nobody should rescue new! to branch on the reason; that is what new is for."
+    - option: "A bare ArgumentError with no message"
+      rejected: "Hides which check failed."
+  depends_on: error-convention
+  approved_by: Michael (2026-12-18)
+
+- id: component-namespaces
+  date: "2026-12-18"
+  decision: "One Hex package named ligeti. Each notation-model component has its own namespace named for the component, with files in the matching directory (ligeti.time is Ligeti.Time.* in lib/ligeti/time/); there is no Ligeti.Core level. The LilyPond components share Ligeti.LilyPond.*. A protocol lives in the namespace of the component that owns it, so the Ligeti.Core.Component and Ligeti.Core.Indicator names in earlier records are replaced by names chosen when tree and indicators are designed. use Ligeti aliases the public modules and imports the ~LY sigil and nothing else."
+  driver: "V1 has roughly 55 to 60 notation-model modules; a flat Ligeti.Core would be a long unstructured directory. Namespaces that match components make ownership visible, and with them Core adds a level that does nothing."
+  alternatives:
+    - option: "Flat Ligeti.Core.* (single-package-core-namespace)"
+      rejected: "One directory of 55 to 60 modules with no structure."
+    - option: "Nested under Core (Ligeti.Core.Time.Duration)"
+      rejected: "Adds a level that carries no meaning once every component has a namespace."
+    - option: "Component directories with flat module names"
+      rejected: "File paths would stop matching module names."
+  notes: "Full names appear only in inspect output and new! error messages; use Ligeti aliases them to short names. A component named like its main type (pitch) stutters (Ligeti.Pitch.Pitch); that is settled when the component is designed."
+  depends_on: single-package-core-namespace
+  approved_by: Michael (2026-12-18)

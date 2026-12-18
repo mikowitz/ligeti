@@ -1,9 +1,9 @@
 {
   "apps": {
     "ligeti": {
-      "active": 16,
+      "active": 42,
       "coverage": 1.0,
-      "covered": 16
+      "covered": 42
     },
     "system": {
       "active": 0,
@@ -200,6 +200,313 @@
         }
       }
     },
+    "ligeti.time": {
+      "active": 26,
+      "app": "ligeti",
+      "coverage": 1.0,
+      "covered": 26,
+      "form": "light",
+      "obligations": {
+        "ligeti.time.I1": {
+          "failing": 0,
+          "kind": "functional",
+          "passing": 0,
+          "status": "active",
+          "testable": true,
+          "tests": [
+            "property new/1 and new!/1 build n/1",
+            "property new/2 and new!/2 build a canonical duration equal to n/d",
+            "test new/2 on degenerate inputs"
+          ]
+        },
+        "ligeti.time.I10": {
+          "failing": 0,
+          "kind": "functional",
+          "passing": 0,
+          "status": "active",
+          "testable": true,
+          "tests": [
+            "test assignable examples",
+            "test not assignable examples"
+          ]
+        },
+        "ligeti.time.I11": {
+          "failing": 0,
+          "kind": "functional",
+          "passing": 0,
+          "status": "active",
+          "testable": true,
+          "tests": [
+            "property parts sum to the input, are assignable within max_dots, and never grow"
+          ]
+        },
+        "ligeti.time.I12": {
+          "failing": 0,
+          "kind": "functional",
+          "passing": 0,
+          "status": "active",
+          "testable": true,
+          "tests": [
+            "property an assignable duration within max_dots is its own single part",
+            "test each part leaves a remainder that can still be built",
+            "test split examples",
+            "test zero has no parts"
+          ]
+        },
+        "ligeti.time.I13": {
+          "failing": 0,
+          "kind": "functional",
+          "passing": 0,
+          "status": "active",
+          "testable": true,
+          "tests": [
+            "property a non-dyadic duration raises ArgumentError",
+            "test durations no parts can build raise ArgumentError"
+          ]
+        },
+        "ligeti.time.I14": {
+          "failing": 0,
+          "kind": "functional",
+          "passing": 0,
+          "status": "active",
+          "testable": true,
+          "tests": [
+            "property a zero denominator is an error",
+            "property arguments that are neither integers nor durations raise FunctionClauseError",
+            "property new/1 and new!/1 build n/1",
+            "property new/2 and new!/2 build a canonical offset of any sign"
+          ]
+        },
+        "ligeti.time.I15": {
+          "failing": 0,
+          "kind": "functional",
+          "passing": 0,
+          "status": "active",
+          "testable": true,
+          "tests": [
+            "property new/1 turns a duration into a position"
+          ]
+        },
+        "ligeti.time.I16": {
+          "failing": 0,
+          "kind": "functional",
+          "passing": 0,
+          "status": "active",
+          "testable": true,
+          "tests": [
+            "property add moves a position later by the sum of fractions",
+            "property subtract undoes add",
+            "test subtract can cross zero"
+          ]
+        },
+        "ligeti.time.I17": {
+          "failing": 0,
+          "kind": "functional",
+          "passing": 0,
+          "status": "active",
+          "testable": true,
+          "tests": [
+            "property difference is the duration between two positions",
+            "property difference raises when the first position is before the second"
+          ]
+        },
+        "ligeti.time.I18": {
+          "failing": 0,
+          "kind": "functional",
+          "passing": 0,
+          "status": "active",
+          "testable": true,
+          "tests": [
+            "property Enum.sort(list, Offset) sorts ascending",
+            "property compare/2 orders by numeric value",
+            "test negative offsets sort before zero"
+          ]
+        },
+        "ligeti.time.I19": {
+          "failing": 0,
+          "kind": "functional",
+          "passing": 0,
+          "status": "active",
+          "testable": true,
+          "tests": [
+            "property operands of the wrong type raise FunctionClauseError"
+          ]
+        },
+        "ligeti.time.I2": {
+          "failing": 0,
+          "kind": "functional",
+          "passing": 0,
+          "status": "active",
+          "testable": true,
+          "tests": [
+            "property a negative value is an error",
+            "property a zero denominator is an error, checked before the sign",
+            "property non-integer arguments raise FunctionClauseError"
+          ]
+        },
+        "ligeti.time.I20": {
+          "failing": 0,
+          "kind": "functional",
+          "passing": 0,
+          "status": "active",
+          "testable": true,
+          "tests": [
+            "property a negative value is an error",
+            "property a zero denominator is an error, checked before the sign",
+            "property new/1 and new!/1 build n/1",
+            "property new/2 and new!/2 build a canonical non-negative multiplier equal to n/d",
+            "property non-integer arguments raise FunctionClauseError",
+            "property zero is a multiplier, whatever the denominator"
+          ]
+        },
+        "ligeti.time.I21": {
+          "failing": 0,
+          "kind": "functional",
+          "passing": 0,
+          "status": "active",
+          "testable": true,
+          "tests": [
+            "property 1 is the identity of multiply",
+            "property multiply is the product of fractions",
+            "property multiplying by 0 gives 0"
+          ]
+        },
+        "ligeti.time.I22": {
+          "failing": 0,
+          "kind": "functional",
+          "passing": 0,
+          "status": "active",
+          "testable": true,
+          "tests": [
+            "property operands of the wrong type raise FunctionClauseError",
+            "test a multiplier is not a duration"
+          ]
+        },
+        "ligeti.time.I23": {
+          "failing": 0,
+          "kind": "functional",
+          "passing": 0,
+          "status": "active",
+          "testable": true,
+          "tests": [
+            "property a ratio keeps actual and normal exactly as given",
+            "property non-integer arguments raise FunctionClauseError",
+            "property zero or negative parts are not positive",
+            "test ratios with the same multiplier are still different ratios"
+          ]
+        },
+        "ligeti.time.I24": {
+          "failing": 0,
+          "kind": "functional",
+          "passing": 0,
+          "status": "active",
+          "testable": true,
+          "tests": [
+            "property a ratio's multiplier is normal over actual",
+            "test multiplier examples"
+          ]
+        },
+        "ligeti.time.I25": {
+          "failing": 0,
+          "kind": "functional",
+          "passing": 0,
+          "status": "active",
+          "testable": true,
+          "tests": [
+            "property durations, offsets and multipliers print as num/den",
+            "test printing examples"
+          ]
+        },
+        "ligeti.time.I26": {
+          "failing": 0,
+          "kind": "functional",
+          "passing": 0,
+          "status": "active",
+          "testable": true,
+          "tests": [
+            "property ratios print as actual:normal",
+            "test ratio printing examples"
+          ]
+        },
+        "ligeti.time.I3": {
+          "failing": 0,
+          "kind": "functional",
+          "passing": 0,
+          "status": "active",
+          "testable": true,
+          "tests": [
+            "property 0 is the identity of add",
+            "property add is the sum of fractions"
+          ]
+        },
+        "ligeti.time.I4": {
+          "failing": 0,
+          "kind": "functional",
+          "passing": 0,
+          "status": "active",
+          "testable": true,
+          "tests": [
+            "property subtract undoes add, and raises rather than going below zero",
+            "test subtracting a duration from itself gives zero"
+          ]
+        },
+        "ligeti.time.I5": {
+          "failing": 0,
+          "kind": "functional",
+          "passing": 0,
+          "status": "active",
+          "testable": true,
+          "tests": [
+            "property multiply scales by a multiplier",
+            "property the multiplier 1 is the identity"
+          ]
+        },
+        "ligeti.time.I6": {
+          "failing": 0,
+          "kind": "functional",
+          "passing": 0,
+          "status": "active",
+          "testable": true,
+          "tests": [
+            "property Enum.sort(list, Duration) sorts ascending",
+            "property compare/2 orders by numeric value",
+            "property zero? is true exactly for 0"
+          ]
+        },
+        "ligeti.time.I7": {
+          "failing": 0,
+          "kind": "functional",
+          "passing": 0,
+          "status": "active",
+          "testable": true,
+          "tests": [
+            "property a denominator with an odd factor is not dyadic",
+            "property a power-of-two denominator is dyadic"
+          ]
+        },
+        "ligeti.time.I8": {
+          "failing": 0,
+          "kind": "functional",
+          "passing": 0,
+          "status": "active",
+          "testable": true,
+          "tests": [
+            "property operands of the wrong type raise FunctionClauseError"
+          ]
+        },
+        "ligeti.time.I9": {
+          "failing": 0,
+          "kind": "functional",
+          "passing": 0,
+          "status": "active",
+          "testable": true,
+          "tests": [
+            "property every assignable duration is dyadic",
+            "property every note value from a 1024th to a maxima, with any dots, is assignable"
+          ]
+        }
+      }
+    },
     "system": {
       "active": 0,
       "app": "system",
@@ -212,8 +519,8 @@
   "covenant": "0.2.0",
   "mode": "static",
   "totals": {
-    "active": 16,
+    "active": 42,
     "coverage": 1.0,
-    "covered": 16
+    "covered": 42
   }
 }

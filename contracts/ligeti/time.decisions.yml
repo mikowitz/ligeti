@@ -1,0 +1,93 @@
+- id: time-one-component
+  date: "2026-12-18"
+  decision: "Duration, Offset, Multiplier and Ratio form one component, ligeti.time, as four public modules in the Ligeti.Time namespace aliased by use Ligeti, with one contract test file per type plus assignability, split and printing."
+  driver: "The types refer to each other (Duration times Multiplier, Ratio to Multiplier, Offset plus or minus Duration), so separate components would scatter their obligations."
+  alternatives:
+    - option: "Four components, one per type"
+      rejected: "Cross-type obligations would have no single home."
+  depends_on: [time-types, component-namespaces]
+  approved_by: Michael (2026-12-18)
+
+- id: duration-canonical-fields
+  date: "2026-12-18"
+  decision: "Duration, Offset and Multiplier are structs with their own num and den fields, kept canonical by building through Ligeti.Rational internally; they never hold a Ligeti.Rational."
+  driver: "Ligeti.Rational is internal and must not appear in public structs; own canonical fields keep structural equality numeric and give readable patterns such as %Duration{num: 1, den: 4}."
+  alternatives:
+    - option: "Wrap a Ligeti.Rational (%Duration{value: %Ligeti.Rational{}})"
+      rejected: "Leaks the internal module into every public pattern match."
+  depends_on: rational-separate-internal
+  approved_by: Michael (2026-12-18)
+
+- id: time-types-do-not-mix
+  date: "2026-12-18"
+  decision: "Every time function guards its operand types: Duration operations take Durations (and multiply takes a Multiplier), Offset add and subtract take a Duration, difference takes two Offsets, Multiplier multiply takes Multipliers. Anything else raises FunctionClauseError. Duration has no divide in V1."
+  driver: "The point of four types is that meaningless mixes (adding two offsets, multiplying two durations) cannot be expressed."
+  notes: "Dividing durations (how many eighths in a dotted quarter) waits until a component needs it and its result type is clear."
+  depends_on: time-types
+  approved_by: Michael (2026-12-18)
+
+- id: assignable-limits
+  date: "2026-12-18"
+  decision: "A duration is assignable when it equals 2^k * (2 - 1/2^dots) for -10 <= k <= 3 and any dots >= 0: a 1024th note up to a maxima, with any number of dots. Non-dyadic durations are never assignable. The term is assignable, not writable."
+  driver: "These are LilyPond's own limits: base values from 1024th notes to \\maxima, with no documented limit on dots."
+  evidence: "LilyPond Notation Reference, Durations, 2.24 and 2.26: 'Durations as short as 1024 notes can be entered'; \\maxima is a quadruple breve; dots are appended 'and so on'. Checked 2026-12-18."
+  alternatives:
+    - option: "Limit the whole duration's denominator to 1024"
+      rejected: "A dotted 1024th (3/2048) is a single note; the limit applies to the base value."
+    - option: "Cap dots at 4"
+      rejected: "LilyPond has no dot limit; the cap belongs to split's max_dots option."
+  invariant: ["ligeti.time.I9", "ligeti.time.I10"]
+  approved_by: Michael (2026-12-18)
+
+- id: split-longest-buildable-first
+  date: "2026-12-18"
+  decision: "Duration.split(duration, max_dots: 0) returns assignable parts, each with at most max_dots dots, summing to the duration; each part is the longest one that leaves a remainder that can still be built. Zero gives []; a non-dyadic or unbuildable duration raises ArgumentError. Parts ignore meter."
+  driver: "Fuse and split edits need tie chains; placing parts by meter is rewrite_meter's job, which is post-V1."
+  alternatives:
+    - option: "Plain longest-first"
+      rejected: "Strands remainders: from 7/2048 with one dot allowed it takes 3/1024 and leaves 1/2048, which no part can fill, though 1/512 plus 3/2048 works."
+    - option: "Default max_dots of 2"
+      rejected: "Michael chose 0: undotted parts unless the caller asks for dots."
+  invariant: ["ligeti.time.I11", "ligeti.time.I12", "ligeti.time.I13"]
+  approved_by: Michael (2026-12-18)
+
+- id: offset-from-duration
+  date: "2026-12-18"
+  decision: "Offset.new and new! accept integers of any sign (n, or n and d) or a Duration; new(duration) is the duration as a position, add(new!(0), duration). There is no separate conversion function."
+  driver: "Offsets can be negative, so they cannot be built only from Durations, but turning a duration into a position is the commonest way to make one."
+  invariant: ["ligeti.time.I14", "ligeti.time.I15"]
+  depends_on: rational-new-always-tuple
+  approved_by: Michael (2026-12-18)
+
+- id: ratio-actual-normal
+  date: "2026-12-18"
+  decision: "Ratio has the fields actual and normal (actual notes in the time of normal notes), both positive integers, never reduced; to_multiplier/1 gives normal/actual."
+  driver: "The direction is easy to get backwards; MusicXML's actual-notes and normal-notes name it, where numerator and denominator invite the mistake."
+  invariant: ["ligeti.time.I23", "ligeti.time.I24"]
+  approved_by: Michael (2026-12-18)
+
+- id: time-printed-form
+  date: "2026-12-18"
+  decision: "Duration, Offset and Multiplier print as num/den with the denominator always shown, and inspect as #Ligeti.Time.<Type><num/den>; Ratio prints as actual:normal and inspects as #Ligeti.Time.Ratio<actual:normal>."
+  driver: "Follows rational-printed-form for every fraction-like type."
+  invariant: ["ligeti.time.I25", "ligeti.time.I26"]
+  depends_on: rational-printed-form
+  approved_by: Michael (2026-12-18)
+
+- id: time-generators
+  date: "2026-12-18"
+  decision: "Ligeti.Generators adds duration/0, positive_duration/0, offset/0, multiplier/0, ratio/0 and assignable_duration/0, plus note_value/2, the duration of a note with base 2^k and a number of dots. All build through the public new! constructors."
+  driver: "Assignable values are rare among random fractions, so tests generate them directly from the definition."
+  depends_on: rational-generators
+  approved_by: Michael (2026-12-18)
+
+- id: multiplier-non-negative
+  date: "2026-12-18"
+  decision: "A Multiplier is non-negative: zero is allowed and a negative value is {:error, :negative}, the same reason Duration uses. This amends the word positive for Multiplier in the system record time-types."
+  driver: "LilyPond scales a leaf by zero to make it take no time, as in the zero-length rest r4*0."
+  alternatives:
+    - option: "Positive only, with {:error, :not_positive}"
+      rejected: "Cannot express r4*0; Michael caught this after the first draft."
+  invariant: ["ligeti.time.I20", "ligeti.time.I21"]
+  depends_on: time-types
+  approved_by: Michael (2026-12-18)

@@ -35,9 +35,9 @@ Tests: `construction_test.exs`
 
 ### ligeti.rational.I2 — A zero denominator is rejected
 - **scope:** `Ligeti.Rational.new/2`, `Ligeti.Rational.new!/2`, every integer `n` with denominator `0`
-- **must:** return `{:error, :zero_denominator}` from `new/2`, and raise `ArgumentError` from `new!/2`
+- **must:** return `{:error, :zero_denominator}` from `new/2`, and raise `ArgumentError` from `new!/2` with message `"cannot build Ligeti.Rational, reason: :zero_denominator"`
 - **kind:** functional
-- **record:** rational-new-always-tuple
+- **record:** new-bang-error-message
 - **status:** active
 
 ### ligeti.rational.I3 — new/1 builds a whole number
@@ -49,8 +49,8 @@ Tests: `construction_test.exs`
 - **status:** active
 
 ### ligeti.rational.I15 — Non-integer arguments are a programmer error
-- **scope:** `Ligeti.Rational.new/1`, `Ligeti.Rational.new/2`, `Ligeti.Rational.new!/1`, `Ligeti.Rational.new!/2`, with a float, a string or a `%Ligeti.Rational{}` as numerator or denominator
-- **must:** raise `FunctionClauseError`, never return an error tuple
+- **scope:** `Ligeti.Rational.new/1`, `Ligeti.Rational.new/2`, `Ligeti.Rational.new!/1`, `Ligeti.Rational.new!/2`, with a float, a string or a `%Ligeti.Rational{}` as numerator or denominator, including with a zero denominator
+- **must:** raise `FunctionClauseError`, never return an error tuple, so `new(1.5, 0)` raises instead of returning `{:error, :zero_denominator}`
 - **kind:** functional
 - **record:** rational-guards-for-types
 - **status:** active
