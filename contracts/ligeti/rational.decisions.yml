@@ -1,0 +1,74 @@
+- id: rational-separate-internal
+  date: "2026-12-17"
+  decision: "Exact rational arithmetic is its own component, ligeti.rational, in the internal module Ligeti.Rational (outside Ligeti.Core, @moduledoc false, not aliased by use Ligeti)."
+  driver: "Its laws (field axioms, canonical form) are separate from the domain laws of the time types, and as the smallest component it proves the Covenant workflow first."
+  alternatives:
+    - option: "A private detail of the time component"
+      rejected: "Mixes arithmetic laws with domain laws in one contract."
+    - option: "A public Ligeti.Core module"
+      rejected: "Composers work with Duration and Multiplier; a public rational type invites mixing them up."
+    - option: "Depend on a Hex rational library"
+      rejected: "Settled by the system record own-time-types."
+  depends_on: own-time-types
+  approved_by: Michael (2026-12-17)
+
+- id: rational-canonical-form
+  date: "2026-12-17"
+  decision: "Every value is stored canonical: denominator positive, numerator and denominator coprime, zero as 0/1. Negative values are allowed."
+  driver: "Canonical form makes structural equality numeric equality, so == and pattern matching work on time values everywhere; grace displacements and offset differences need negative values."
+  invariant: ["ligeti.rational.I4", "ligeti.rational.I5"]
+  approved_by: Michael (2026-12-17)
+
+- id: rational-new-always-tuple
+  date: "2026-12-17"
+  decision: "new/1 and new/2 always return {:ok, r} or {:error, :zero_denominator}, and new!/1 and new!/2 always return the value, even where construction cannot fail."
+  driver: "A uniform shape means callers never remember which new is infallible."
+  alternatives:
+    - option: "new/1 returns a bare value because it cannot fail"
+      rejected: "Breaks the rule that new returns a tuple and new! returns a value."
+  invariant: ["ligeti.rational.I1", "ligeti.rational.I2", "ligeti.rational.I3"]
+  depends_on: error-convention
+  approved_by: Michael (2026-12-17)
+
+- id: rational-guards-for-types
+  date: "2026-12-17"
+  decision: "Wrong-type arguments (floats, strings, bare integers as operands) fail an is_integer or struct guard with FunctionClauseError; the only error tuple is {:error, :zero_denominator}. Operands are %Ligeti.Rational{} only, and integers enter through new!/1."
+  driver: "A wrong type is a programmer error, not invalid outside input, and the Elixir standard library raises for it too (Date.new with a string)."
+  alternatives:
+    - option: "Return {:error, :not_integer}"
+      rejected: "Treats a programmer error as outside input."
+    - option: "Accept bare integers as operands"
+      rejected: "Doubles the input space of every function and every property."
+  invariant: ["ligeti.rational.I15", "ligeti.rational.I16"]
+  approved_by: Michael (2026-12-17)
+
+- id: rational-division-by-zero-raises
+  date: "2026-12-17"
+  decision: "divide/2 by zero and reciprocal/1 of zero raise ArithmeticError."
+  driver: "These are pure operations given invalid input, and Kernel./ raises ArithmeticError the same way."
+  invariant: "ligeti.rational.I10"
+  approved_by: Michael (2026-12-17)
+
+- id: rational-minimal-surface
+  date: "2026-12-17"
+  decision: "The V1 surface is new/1, new/2, new!/1, new!/2, add, subtract, multiply, divide, negate, reciprocal, compare/2, zero?/1 and integer?/1. Anything else (floor, ceil, pow, abs, min, max, to_float, denominator helpers) is added only when a later component's tests need it."
+  driver: "TDD decides the surface; the power-of-two denominator check belongs to the time component anyway."
+  notes: "compare/2 returns :lt, :eq or :gt so that Enum.sort(list, Ligeti.Rational) works."
+  approved_by: Michael (2026-12-17)
+
+- id: rational-printed-form
+  date: "2026-12-17"
+  decision: "to_string always prints num/den, including a denominator of 1 (2/1, 0/1) and with the sign on the numerator; Inspect prints the same form wrapped as #Ligeti.Rational<num/den>."
+  driver: "Michael chose to always show the denominator, which makes the printed form a deliberate format with an obligation of its own."
+  alternatives:
+    - option: "Print whole numbers without /1"
+      rejected: "Michael chose the uniform num/den form."
+  invariant: ["ligeti.rational.I13", "ligeti.rational.I14"]
+  approved_by: Michael (2026-12-17)
+
+- id: rational-generators
+  date: "2026-12-17"
+  decision: "Contract tests share four generators in test/support/generators.ex (Ligeti.Generators): any_integer/0 and nonzero_integer/0 (small values plus values up to 2^100 in magnitude), and rational/0 and nonzero_rational/0, which build values from those integers through new!/2, never from struct literals."
+  driver: "Generators built through the constructor can never produce non-canonical values that would hide a canonical-form failure."
+  depends_on: property-first-readable-tests
+  approved_by: Michael (2026-12-17)

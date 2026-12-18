@@ -1,0 +1,219 @@
+{
+  "apps": {
+    "ligeti": {
+      "active": 16,
+      "coverage": 1.0,
+      "covered": 16
+    },
+    "system": {
+      "active": 0,
+      "coverage": null,
+      "covered": 0
+    }
+  },
+  "components": {
+    "ligeti.rational": {
+      "active": 16,
+      "app": "ligeti",
+      "coverage": 1.0,
+      "covered": 16,
+      "form": "light",
+      "obligations": {
+        "ligeti.rational.I1": {
+          "failing": 0,
+          "kind": "functional",
+          "passing": 0,
+          "status": "active",
+          "testable": true,
+          "tests": [
+            "property new/2 and new!/2 build a value equal to n/d",
+            "test new/2 on degenerate inputs"
+          ]
+        },
+        "ligeti.rational.I10": {
+          "failing": 0,
+          "kind": "functional",
+          "passing": 0,
+          "status": "active",
+          "testable": true,
+          "tests": [
+            "property dividing by zero and the reciprocal of zero raise ArithmeticError"
+          ]
+        },
+        "ligeti.rational.I11": {
+          "failing": 0,
+          "kind": "functional",
+          "passing": 0,
+          "status": "active",
+          "testable": true,
+          "tests": [
+            "property zero? is true exactly for 0, integer? exactly for a denominator of 1",
+            "test predicate examples"
+          ]
+        },
+        "ligeti.rational.I12": {
+          "failing": 0,
+          "kind": "functional",
+          "passing": 0,
+          "status": "active",
+          "testable": true,
+          "tests": [
+            "property Enum.sort(list, Ligeti.Rational) sorts ascending",
+            "property adding the same value to both sides keeps their order",
+            "property compare/2 agrees with integer order",
+            "property compare/2 is :eq exactly when the values are ==",
+            "property compare/2 is transitive",
+            "property compare/2 orders by numeric value",
+            "property swapping the arguments swaps :lt and :gt"
+          ]
+        },
+        "ligeti.rational.I13": {
+          "failing": 0,
+          "kind": "functional",
+          "passing": 0,
+          "status": "active",
+          "testable": true,
+          "tests": [
+            "property to_string is always num/den",
+            "test to_string examples"
+          ]
+        },
+        "ligeti.rational.I14": {
+          "failing": 0,
+          "kind": "functional",
+          "passing": 0,
+          "status": "active",
+          "testable": true,
+          "tests": [
+            "property inspect is #Ligeti.Rational<num/den>",
+            "test inspect examples"
+          ]
+        },
+        "ligeti.rational.I15": {
+          "failing": 0,
+          "kind": "functional",
+          "passing": 0,
+          "status": "active",
+          "testable": true,
+          "tests": [
+            "property non-integer arguments raise FunctionClauseError"
+          ]
+        },
+        "ligeti.rational.I16": {
+          "failing": 0,
+          "kind": "functional",
+          "passing": 0,
+          "status": "active",
+          "testable": true,
+          "tests": [
+            "property a non-rational operand raises FunctionClauseError"
+          ]
+        },
+        "ligeti.rational.I2": {
+          "failing": 0,
+          "kind": "functional",
+          "passing": 0,
+          "status": "active",
+          "testable": true,
+          "tests": [
+            "property a zero denominator is an error from new/2 and raises from new!/2"
+          ]
+        },
+        "ligeti.rational.I3": {
+          "failing": 0,
+          "kind": "functional",
+          "passing": 0,
+          "status": "active",
+          "testable": true,
+          "tests": [
+            "property new/1 and new!/1 build n/1"
+          ]
+        },
+        "ligeti.rational.I4": {
+          "failing": 0,
+          "kind": "functional",
+          "passing": 0,
+          "status": "active",
+          "testable": true,
+          "tests": [
+            "property every function returns a positive, reduced denominator",
+            "property zero is always 0/1"
+          ]
+        },
+        "ligeti.rational.I5": {
+          "failing": 0,
+          "kind": "functional",
+          "passing": 0,
+          "status": "active",
+          "testable": true,
+          "tests": [
+            "property scaling numerator and denominator by the same factor gives an equal value",
+            "property two values are == exactly when they are numerically equal",
+            "test equal and unequal examples"
+          ]
+        },
+        "ligeti.rational.I6": {
+          "failing": 0,
+          "kind": "functional",
+          "passing": 0,
+          "status": "active",
+          "testable": true,
+          "tests": [
+            "property 0 is the identity of add and 1 is the identity of multiply",
+            "property add and multiply are associative",
+            "property add and multiply are commutative",
+            "property multiply distributes over add"
+          ]
+        },
+        "ligeti.rational.I7": {
+          "failing": 0,
+          "kind": "functional",
+          "passing": 0,
+          "status": "active",
+          "testable": true,
+          "tests": [
+            "property a nonzero value times its reciprocal is 1",
+            "property a value plus its negation is 0"
+          ]
+        },
+        "ligeti.rational.I8": {
+          "failing": 0,
+          "kind": "functional",
+          "passing": 0,
+          "status": "active",
+          "testable": true,
+          "tests": [
+            "property divide multiplies by the reciprocal",
+            "property subtract adds the negation"
+          ]
+        },
+        "ligeti.rational.I9": {
+          "failing": 0,
+          "kind": "functional",
+          "passing": 0,
+          "status": "active",
+          "testable": true,
+          "tests": [
+            "property add, subtract and multiply agree with integer arithmetic",
+            "property n/d is n divided by d"
+          ]
+        }
+      }
+    },
+    "system": {
+      "active": 0,
+      "app": "system",
+      "coverage": null,
+      "covered": 0,
+      "form": "system",
+      "obligations": {}
+    }
+  },
+  "covenant": "0.2.0",
+  "mode": "static",
+  "totals": {
+    "active": 16,
+    "coverage": 1.0,
+    "covered": 16
+  }
+}

@@ -1,0 +1,269 @@
+- id: composer-scripting-first
+  date: "2026-12-17"
+  decision: V1 serves composers writing Elixir scripts that produce scores; the data model stays pure so embedding in apps and services remains possible later.
+  driver: Designing for scripts and long-running services at once would mean two APIs before either is proven.
+  alternatives:
+    - option: Embeddable library for apps and services first
+      rejected: No user for it yet; pure data keeps it possible at no cost.
+    - option: Both equally from day one
+      rejected: Doubles the API surface to design and test.
+  approved_by: Michael (2026-12-17)
+
+- id: lilypond-only-backend
+  date: "2026-12-17"
+  decision: LilyPond is the only output backend, and LilyPond concepts (contexts, overrides, settings, tweaks, with blocks) are first-class in the core model.
+  driver: LilyPond is the only engraver good enough for complex modernist rhythm, and a backend-neutral core would leak anyway.
+  alternatives:
+    - option: Backend-neutral core with a LilyPond-specific layer
+      rejected: Adds an abstraction boundary that the first and only backend leaks through.
+    - option: Several backends (MusicXML, MEI) in V1
+      rejected: Multiplies V1 scope with no user asking for it.
+  approved_by: Michael (2026-12-17)
+
+- id: immutable-tree-with-paths
+  date: "2026-12-17"
+  decision: A score is an immutable tree of plain structs with no parent pointers; selections return {path, component} pairs, edits take paths, and context-sensitive facts come from walking the tree or a derived index.
+  driver: Abjad's power comes from a mutable, parent-aware object graph that Elixir does not have.
+  alternatives:
+    - option: Zipper-based cursor API as the representation
+      rejected: Can be added later as a convenience on top of paths.
+    - option: Flat normalized store keyed by ids
+      rejected: Kept only as a derived index; as the primary model it makes every edit a bookkeeping exercise.
+    - option: Mutable state in processes or ETS
+      rejected: Throws away scores as values that can be diffed, snapshotted and tested.
+  approved_by: Michael (2026-12-17)
+
+- id: selections-are-path-pairs
+  date: "2026-12-17"
+  decision: Every selection is a plain list of {path, component} pairs; batch edits are applied bottom-up (deepest, rightmost first) so paths stay valid within a batch.
+  driver: Without parent pointers, a selected component needs its path to be written back.
+  approved_by: Michael (2026-12-17)
+  depends_on: immutable-tree-with-paths
+
+- id: v1-scope-notation-only
+  date: "2026-12-17"
+  decision: V1 is the notation model, LilyPond formatting, parsing and rendering; pitch-class/serial theory, rhythm-makers, quantization and meter rewriting are out.
+  driver: The tuplet and duration model must be proven before generative tools are built on it.
+  alternatives:
+    - option: Include pitch-class sets and row transforms in V1
+      rejected: Michael chose to keep theory out of V1.
+    - option: Include rhythm-makers in V1
+      rejected: Depends on a stable tuplet and duration model; planned as a separate package.
+  approved_by: Michael (2026-12-17)
+
+- id: own-time-types
+  date: "2026-12-17"
+  decision: Ligeti implements its own internal rational arithmetic and four time types; Duration (length), Offset (logical position plus grace displacement), Multiplier (reduced scale factor), Ratio (unreduced n:d for tuplet notation).
+  driver: Elixir has no rational type, and a general rational library cannot express the difference between lengths, positions, scale factors and notated ratios.
+  alternatives:
+    - option: Depend on a Hex rational library
+      rejected: Rational arithmetic is small; the domain distinctions are the hard part and would still be ours.
+    - option: Single Duration type for lengths and positions
+      rejected: Adding two offsets would be expressible and meaningless.
+    - option: Abjad's NonreducedFraction and NonreducedRatio
+      rejected: Ratio is the only unreduced type; everything else reduces.
+  notes: Leaf multipliers reduce, so R1*6/8 formats back as R1*3/4; the model round-trip still holds.
+  approved_by: Michael (2026-12-17)
+
+- id: leaf-multiplier
+  date: "2026-12-17"
+  decision: Every leaf has a written duration and an optional Multiplier; its logical duration is written duration times its multiplier times the multipliers of every enclosing tuplet.
+  driver: Scaled durations (R1*3/4, c'4*1/3) are essential for multimeasure rests in odd meters and proportional notation.
+  approved_by: Michael (2026-12-17)
+  depends_on: own-time-types
+
+- id: idiomatic-elixir-api
+  date: "2026-12-17"
+  decision: The API keeps Abjad's concepts but is idiomatic Elixir; data first, pipelines, behaviour in modules, protocols for polymorphism, attachments stored on the component.
+  driver: Mirroring a class-heavy Python API in Elixir produces neither good Elixir nor a faithful port.
+  alternatives:
+    - option: Mirror Abjad's API
+      rejected: Abjad's ergonomics depend on mutation and a side attachment registry.
+  approved_by: Michael (2026-12-17)
+
+- id: single-package-core-namespace
+  date: "2026-12-17"
+  decision: One Hex package named ligeti with public modules under Ligeti.Core and Ligeti.LilyPond; use Ligeti aliases the public modules and imports the ~LY sigil and nothing else.
+  driver: Umbrella apps add friction before a second backend or package exists.
+  alternatives:
+    - option: Umbrella split into core, lilypond and theory apps
+      rejected: No second consumer of the core exists yet.
+    - option: use Ligeti also imports format/show/check
+      rejected: Top-level helpers would clash with user code; they are called as Ligeti.format/1 and so on.
+  approved_by: Michael (2026-12-17)
+
+- id: format-and-render
+  date: "2026-12-17"
+  decision: Formatting returns a string; render(file, path) calls a configured lilypond binary and writes to an explicit path; show/1 renders to the system temp directory and opens the PDF.
+  driver: Abjad's show() is a large part of why it is pleasant to use, but scripts need explicit output paths.
+  alternatives:
+    - option: A kept output directory with timestamped files
+      rejected: Clutter; scripts pass paths and quick looks use temp files.
+  approved_by: Michael (2026-12-17)
+
+- id: context-role-structs
+  date: "2026-12-17"
+  decision: Contexts are four role structs (Score, StaffGroup, Staff, Voice), each with a lilypond_type field for its LilyPond variant, a with block, and its own nesting rules; there is no generic Context struct.
+  driver: Contexts differ by structural role (what they may contain, how they format and select), while variants within a role differ only by configuration.
+  alternatives:
+    - option: One generic Context struct with lilypond_type
+      rejected: Michael wanted distinct types because different contexts have different considerations.
+    - option: One struct per LilyPond context type
+      rejected: About fifteen nearly identical modules; custom LilyPond contexts alias a role anyway.
+  approved_by: Michael (2026-12-17)
+
+- id: v1-component-types
+  date: "2026-12-17"
+  decision: V1 components are the four contexts, Container, Tuplet, BeforeGraceContainer, AfterGraceContainer, and the leaves Note, Chord (with NoteHead), Rest, Skip and MultimeasureRest.
+  driver: Grace notes are common in the target repertoire, and their offset rules are cheaper to design in than to retrofit.
+  alternatives:
+    - option: Defer grace containers to after V1
+      rejected: Michael chose to include them; offsets carry a grace displacement from the start.
+  approved_by: Michael (2026-12-17)
+
+- id: time-signature-as-indicator
+  date: "2026-12-17"
+  decision: Time signatures are indicators attached to a leaf; measures are derived by selection and are never containers.
+  driver: Matches LilyPond, and avoids keeping measure containers consistent when tuplets cross barlines.
+  alternatives:
+    - option: Measure containers (older Abjad)
+      rejected: Abjad itself dropped them.
+  approved_by: Michael (2026-12-17)
+
+- id: spanners-as-start-stop-pairs
+  date: "2026-12-17"
+  decision: Spanners are paired start/stop indicators on two leaves; matching is checked by wellformedness.
+  driver: Matches LilyPond and needs no cross-references inside an immutable tree.
+  alternatives:
+    - option: First-class spanner objects over a selection
+      rejected: Requires references between tree nodes that paths would invalidate.
+  approved_by: Michael (2026-12-17)
+
+- id: ties-as-attachments
+  date: "2026-12-17"
+  decision: Tie, RepeatTie and LaissezVibrer are attachments, and may attach to individual note heads in a chord.
+  driver: Ties take tweaks and directions, LilyPond ties individual chord notes, and RepeatTie and LaissezVibrer belong with Tie.
+  alternatives:
+    - option: A boolean tie flag on leaves
+      rejected: Cannot carry tweaks or directions, or tie one note of a chord.
+  approved_by: Michael (2026-12-17)
+
+- id: lilypond-fields-on-components
+  date: "2026-12-17"
+  decision: Every component carries overrides, settings and literals; leaves, note heads, tuplets and indicators also carry tweaks; contexts carry a with block. Override values are Elixir terms formatted to Scheme.
+  driver: LilyPond concepts are core data under lilypond-only-backend, and \tweak applies to events while contexts take \with blocks.
+  approved_by: Michael (2026-12-17)
+  depends_on: lilypond-only-backend
+
+- id: ly-sigil-subset
+  date: "2026-12-17"
+  decision: The ~LY sigil parses a LilyPond subset (notes, rests, skips, chords, dotted durations, duration carry-over, ties, tuplets, braces and double angle brackets); parse(format(x)) == x is its main property.
+  driver: Abjad's string input is a large part of its ergonomics, and LilyPond-syntax fixtures keep tests readable.
+  alternatives:
+    - option: Parse full LilyPond
+      rejected: LilyPond's grammar is a project of its own.
+  approved_by: Michael (2026-12-17)
+
+- id: spelled-pitch-quarter-tones
+  date: "2026-12-17"
+  decision: Pitch and Interval are spelled first, with numbered forms derived; an accidental is a rational number of semitones, so quarter tones are in V1 and finer microtones are not.
+  driver: C sharp and D flat are different notes on the page, and a rational accidental makes quarter tones nearly free.
+  approved_by: Michael (2026-12-17)
+
+- id: error-convention
+  date: "2026-12-17"
+  decision: Functions that parse or validate outside input come as new/... returning ok/error tuples and new!/... raising; pure operations on valid values return bare values; wellformedness returns a list of violations.
+  driver: Follows the Elixir standard library convention (Date.new and Date.new!).
+  approved_by: Michael (2026-12-17)
+
+- id: v1-indicator-catalog
+  date: "2026-12-17"
+  decision: V1 indicators are clef, key signature, time signature, metronome mark, dynamic, articulation (including ornaments), fermata, raw-string markup, bar line, rehearsal mark, arpeggio, breath, glissando, Tie/RepeatTie/LaissezVibrer, start/stop pairs for slurs, phrasing slurs, hairpins, beams, text spans, trill spans, pedals and ottava, and LilyPondLiteral.
+  driver: Each fits an existing mechanism (point indicator, start/stop pair, format site), so adding them costs little.
+  alternatives:
+    - option: Defer ottava, pedals, glissando, arpeggio, breath and ornaments
+      rejected: Michael judged them cheap; only glissando adds a wellformedness rule.
+    - option: A typed markup DSL
+      rejected: A project of its own; markup is a raw string in V1.
+  approved_by: Michael (2026-12-17)
+
+- id: open-indicator-protocol
+  date: "2026-12-17"
+  decision: Indicators implement an open Ligeti.Core.Indicator protocol, and formatting goes through a Ligeti.LilyPond.Format protocol returning {site, string} pairs (before, after, opening, closing, post_event, markup).
+  driver: Users must be able to add indicators the library does not ship, and each LilyPond construct has its own place in the output.
+  approved_by: Michael (2026-12-17)
+
+- id: v1-mutations
+  date: "2026-12-17"
+  decision: V1 tree edits are replace, delete, insert_before, insert_after, wrap, unwrap, split, fuse and transpose; meter rewriting is post-V1.
+  driver: Meter rewriting needs a Meter model that has not been designed.
+  approved_by: Michael (2026-12-17)
+  depends_on: selections-are-path-pairs
+
+- id: v1-selections
+  date: "2026-12-17"
+  decision: V1 selections are components, leaves, notes, chords, rests, pitched_leaves, logical_ties, runs, by_measure, by_voice, tuplets, filter_by_offset and filter_by_duration, each taking grace include/exclude/only with include as the default.
+  driver: Excluding grace notes by default would silently skip them in edits such as transposition.
+  approved_by: Michael (2026-12-17)
+
+- id: lilypond-file-model
+  date: "2026-12-17"
+  decision: Ligeti.LilyPond.File holds version, includes, and header, paper, layout and score blocks of key/value pairs and literals, with no typed paper or layout settings in V1; formatting a bare score wraps it in a default file.
+  driver: A complete .ly needs these blocks; typing their settings is not needed yet.
+  approved_by: Michael (2026-12-17)
+
+- id: wellformedness-opt-in
+  date: "2026-12-17"
+  decision: Wellformedness is checked on demand by Ligeti.check/1; format warns but still formats a malformed score; render refuses one only with strict true.
+  driver: Composers format half-finished scores on purpose, and LilyPond tolerates much of this with warnings.
+  alternatives:
+    - option: format refuses malformed scores
+      rejected: Blocks the normal working loop.
+  approved_by: Michael (2026-12-17)
+
+- id: elixir-otp-targets
+  date: "2026-12-17"
+  decision: Target Elixir ~> 1.18 on OTP 27, pinned in .tool-versions; OTP 28 is not promised until the Netskope issue is resolved, though CI may test it.
+  driver: Covenant requires Elixir ~> 1.18 and OTP 27+ for mutation testing; Hex fetches fail behind Netskope on OTP 28+.
+  conditions:
+    - text: Covenant still requires Elixir ~> 1.18
+      check: { kind: elixir, version: "~> 1.18" }
+  approved_by: Michael (2026-12-17)
+
+- id: contract-forms
+  date: "2026-12-17"
+  decision: Light-form contracts for every component except tree, select and lilypond_format, which use heavy form from the start.
+  driver: Those three hold the design intent that must survive regeneration; the rest are crisp invariants.
+  approved_by: Michael (2026-12-17)
+
+- id: property-first-readable-tests
+  date: "2026-12-17"
+  decision: Contract tests use StreamData properties wherever a property exists, and every test is obvious on first read; no layers of helpers or meta-generators.
+  driver: Musical domains are full of algebraic laws, but clever test machinery hides what is being tested.
+  approved_by: Michael (2026-12-17)
+  source: ["contracts/README.md#ligeti-conventions"]
+
+- id: contract-tests-split-by-group
+  date: "2026-12-17"
+  decision: "Each component's contract tests are split into one file per logical group of obligations under test/contract/ligeti/<component>/, with obligations grouped under matching ## headings in the contract file."
+  driver: One file per component would grow very large.
+  evidence: "Covenant 0.2.0 collects every test file that declares a component (Regen.find_tests), scans test/contract recursively for *_test.exs, and accepts ## headings between obligation blocks."
+  approved_by: Michael (2026-12-17)
+
+- id: build-order
+  date: "2026-12-17"
+  decision: Components are built in the order rational, time, pitch, indicators, leaves, containers, contexts, tree, lilypond_format, lilypond_file, lilypond_parser, select, mutate, wellformedness, render, ligeti; tests of later components may build fixtures with ~LY but assert on values.
+  driver: Formatter and parser first gives visible output early and readable fixtures for the rest.
+  approved_by: Michael (2026-12-17)
+
+- id: doctests-outside-contract-suite
+  date: "2026-12-17"
+  decision: Public functions have ExDoc doctests, run in test/unit, not in the contract suite.
+  driver: Covenant requires every contract test to carry an obligation tag, and doctests cannot.
+  approved_by: Michael (2026-12-17)
+
+- id: test-layers-real-lilypond
+  date: "2026-12-17"
+  decision: Four test layers (contract, unit, integration, end-to-end); end-to-end tests render with a real pinned lilypond, are tagged e2e, run by default, and fail loudly when lilypond is missing.
+  driver: A silently skipped end-to-end suite is no end-to-end suite, and mocked collaborators are not used.
+  approved_by: Michael (2026-12-17)
