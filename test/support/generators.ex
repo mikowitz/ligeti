@@ -9,6 +9,8 @@ defmodule Ligeti.Generators do
 
   use ExUnitProperties
 
+  alias Ligeti.Pitch
+  alias Ligeti.Pitch.{Accidental, Interval}
   alias Ligeti.Time.{Duration, Multiplier, Offset, Ratio}
   alias Ligeti.Rational
 
@@ -96,4 +98,76 @@ defmodule Ligeti.Generators do
       note_value(k, dots)
     end
   end
+
+  @doc "Any of the nine accidentals, from a double flat to a double sharp."
+  def accidental do
+    gen all name <-
+              member_of([
+                :double_flat,
+                :three_quarters_flat,
+                :flat,
+                :quarter_flat,
+                :natural,
+                :quarter_sharp,
+                :sharp,
+                :three_quarters_sharp,
+                :double_sharp
+              ]) do
+      Accidental.new!(name)
+    end
+  end
+
+  @doc "Any pitch with an octave from -1 to 9."
+  def pitch do
+    gen all step <- member_of([:c, :d, :e, :f, :g, :a, :b]),
+            accidental <- accidental(),
+            octave <- integer(-1..9) do
+      Pitch.new!(step, accidental, octave)
+    end
+  end
+
+  @doc """
+  Any interval without a quarter tone, up or down, from a unison to two
+  octaves and a sixth, at most doubly augmented or diminished. Built with
+  `Interval.new!(quality, number)`.
+  """
+  def twelve_tone_interval do
+    gen all size <- integer(1..15),
+            direction <- member_of([1, -1]),
+            quality <- member_of(qualities(size)) do
+      Interval.new!(quality, direction * size)
+    end
+  end
+
+  @doc """
+  Any interval, with or without a quarter tone, over the same range as
+  `twelve_tone_interval/0`. Built from a name string such as `"-m+6"`.
+  """
+  def interval do
+    gen all size <- integer(1..15),
+            sign <- member_of(["+", "-"]),
+            quality <- member_of(qualities(size)),
+            mark <- member_of(["", "+", "~"]) do
+      Interval.new!(sign <> quality_letters(quality) <> mark <> Integer.to_string(size))
+    end
+  end
+
+  # The qualities an interval number can have, up to doubly augmented or
+  # diminished. Unisons, fourths and fifths (and their octaves) are perfect;
+  # a unison is never diminished.
+  defp qualities(1), do: [:perfect, {:augmented, 1}, {:augmented, 2}]
+
+  defp qualities(size) when rem(size - 1, 7) in [0, 3, 4] do
+    [:perfect, {:augmented, 1}, {:augmented, 2}, {:diminished, 1}, {:diminished, 2}]
+  end
+
+  defp qualities(_size) do
+    [:major, :minor, {:augmented, 1}, {:augmented, 2}, {:diminished, 1}, {:diminished, 2}]
+  end
+
+  defp quality_letters(:perfect), do: "P"
+  defp quality_letters(:major), do: "M"
+  defp quality_letters(:minor), do: "m"
+  defp quality_letters({:augmented, n}), do: String.duplicate("A", n)
+  defp quality_letters({:diminished, n}), do: String.duplicate("d", n)
 end

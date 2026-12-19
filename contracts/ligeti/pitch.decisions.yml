@@ -1,0 +1,147 @@
+- id: pitch-module-layout
+  date: "2026-12-18"
+  decision: "ligeti.pitch is one component of three public modules. Ligeti.Pitch is the pitch struct itself, in lib/ligeti/pitch.ex; Ligeti.Pitch.Accidental and Ligeti.Pitch.Interval live in lib/ligeti/pitch/. use Ligeti aliases them as Pitch, Accidental and Interval. This settles the stutter left open in the notes of component-namespaces."
+  driver: "A module can be both a struct and a namespace; Ligeti.Pitch.Pitch would repeat a word in every inspect and error message."
+  alternatives:
+    - option: "Ligeti.Pitch.Pitch"
+      rejected: "Stutters."
+    - option: "Ligeti.Pitch.NamedPitch, as in Abjad"
+      rejected: "Adds a word to every use, and there is no other kind of pitch struct to tell it from."
+  notes: "Unlike ligeti.time, which has no Ligeti.Time module."
+  depends_on: [component-namespaces, spelled-pitch-quarter-tones]
+  approved_by: Michael (2026-12-18)
+
+- id: pitch-fields
+  date: "2026-12-18"
+  decision: "A Pitch has the fields step (an atom from :c to :b), accidental (an Accidental, never a bare number) and octave (an unbounded integer in scientific numbering, middle C is C4). The octave follows the step: B sharp 3 and C4 sound the same, C flat 4 sounds like B3. Pitch.new(step, accidental, octave) takes the accidental by name or as an Accidental; new(step, octave) is a natural. An unknown step atom is {:error, :unknown_step} and an unknown accidental atom {:error, :unknown_accidental}; wrong types fail a guard."
+  driver: "Scientific numbering is what Abjad, MIDI conventions and theory texts use; LilyPond's octave marks are a formatting concern. English step letters are the domain language; LilyPond's Dutch names belong to the formatter."
+  alternatives:
+    - option: "LilyPond octave numbering (c' is octave 1)"
+      rejected: "Ties the model to one way of writing pitches."
+    - option: "A range check on octaves"
+      rejected: "LilyPond accepts any octave; ranges belong to instruments and wellformedness."
+  invariant: ["ligeti.pitch.I4", "ligeti.pitch.I5"]
+  approved_by: Michael (2026-12-18)
+
+- id: accidental-quarter-tones
+  date: "2026-12-18"
+  decision: "An Accidental has canonical num and den fields in semitones and is a multiple of 1/2 in [-2, 2]: nine values, each with a name (:double_flat, :three_quarters_flat, :flat, :quarter_flat, :natural, :quarter_sharp, :sharp, :three_quarters_sharp, :double_sharp). new takes a name, an integer, a float that is a multiple of 0.5, or n and d. Errors in order: :zero_denominator, :not_quarter_tone, :out_of_range; :unknown_accidental for an unknown name."
+  driver: "These nine are exactly what LilyPond's default note names can spell (eses eseh es eh, ih is isih isis); a triple sharp has no name there."
+  invariant: ["ligeti.pitch.I1", "ligeti.pitch.I2", "ligeti.pitch.I3"]
+  depends_on: [spelled-pitch-quarter-tones, duration-canonical-fields]
+  approved_by: Michael (2026-12-18)
+
+- id: pitch-number-middle-c
+  date: "2026-12-18"
+  decision: "Pitch.number/1 counts semitones from middle C (0). It, Accidental.semitones/1 and Interval.semitones/1 return an integer for a twelve-tone value and a float for a quarter tone. Every input that takes semitones (Accidental.new/1, Pitch.from_number, Pitch.transpose with a number) accepts an integer or a float that is a multiple of 0.5, so from_number(number(p)) works. Floats are converted to exact num and den and never stored."
+  driver: "Middle C = 0 keeps octave arithmetic clean (C5 is 12, C3 is -12). Every x.5 is an exact binary float, so a float loses nothing and reads naturally (number of C quarter-sharp 4 is 0.5)."
+  alternatives:
+    - option: "MIDI numbering (middle C is 60)"
+      rejected: "MIDI output is not in V1."
+    - option: "Count quarter tones as an integer"
+      rejected: "Exact but unfamiliar."
+    - option: "Return {num, den}"
+      rejected: "Clumsy for arithmetic in user code."
+  invariant: ["ligeti.pitch.I6", "ligeti.pitch.I13"]
+  approved_by: Michael (2026-12-18)
+
+- id: default-spelling
+  date: "2026-12-18"
+  decision: "Pitch.from_number/2 spells by a default table: c cs d ef e f fs g af a bf b, with quarter tones on the nearest natural (cqs dqf dqs eqf eqs fqs gqf gqs aqf aqs bqf bqs; when both neighbours are naturals the lower one is raised). It never uses three-quarter, double sharp or double flat spellings. accidentals: :sharps spells with natural, quarter sharp, sharp or three-quarters sharp; accidentals: :flats with natural, quarter flat, flat or three-quarters flat. A float that is not a multiple of 0.5 is {:error, :not_quarter_tone}."
+  driver: "Michael's default of cs ef fs af bf; the quarter tones follow Abjad's default table (_pitch_class_number_to_pitch_class_name in source/abjad/pitch.py, read 2026-12-18)."
+  alternatives:
+    - option: "Sharps by default"
+      rejected: "Michael prefers the mixed table; sharps and flats stay as options."
+  invariant: ["ligeti.pitch.I7", "ligeti.pitch.I8"]
+  approved_by: Michael (2026-12-18)
+
+- id: pitch-total-order
+  date: "2026-12-18"
+  decision: "Pitch equality is spelled (B sharp 3 is not C4); Pitch.enharmonic?/2 compares sound. Pitch.compare/2 orders by number, then by staff position, so it returns :eq exactly when == holds. Interval.compare/2 orders by semitones, then steps."
+  driver: "A comparison that called enharmonic pitches :eq would disagree with ==, which breaks deduplication and sorting expectations."
+  alternatives:
+    - option: "compare by sound alone"
+      rejected: "Disagrees with ==."
+  invariant: ["ligeti.pitch.I9", "ligeti.pitch.I19", "ligeti.pitch.I20"]
+  approved_by: Michael (2026-12-18)
+
+- id: interval-steps-and-semitones
+  date: "2026-12-18"
+  decision: "An Interval is stored as steps (a signed integer count of staff steps, 0 is a unison) and canonical num and den for its signed semitones. Quality, number and the quarter-tone mark are derived. The direction is the sign of steps, or of the semitones for a unison, so C to C flat is a descending augmented unison and a diminished unison does not exist."
+  driver: "Storing quality directly makes quarter tones, multiply augmented intervals, direction and unisons awkward; with steps and semitones, transposition is two additions."
+  alternatives:
+    - option: "Store quality, number and direction"
+      rejected: "Every operation would convert to steps and semitones and back."
+  invariant: ["ligeti.pitch.I13"]
+  depends_on: spelled-pitch-quarter-tones
+  approved_by: Michael (2026-12-18)
+
+- id: interval-names
+  date: "2026-12-18"
+  decision: "Intervals are named as in Abjad: an optional sign, a quality (P, M, m, A+ for augmented any number of times, d+ for diminished), an optional quarter-tone mark between quality and number (+ adds a half semitone, ~ takes one away) and the number. Output always uses + on the twelve-tone quality half a semitone smaller; ~ is input only. quality/1 returns :perfect, :major, :minor, {:augmented, n} or {:diminished, n}, never nil; quarter_tone?/1 says whether the mark is there."
+  driver: "Abjad's regex in source/abjad/pitch.py (read 2026-12-18) puts the mark on the quality (+M+3), which reads as one word; a trailing mark (M3+) reads like arithmetic after a descending sign."
+  alternatives:
+    - option: "Trailing mark, M3+"
+      rejected: "Not what Abjad does, and -m3+ is ambiguous to read."
+    - option: "No quality for quarter-tone intervals (nil)"
+      rejected: "Abjad's mark names every interval."
+    - option: "Neutral, semi-augmented and sesqui-augmented qualities"
+      rejected: "A vocabulary nobody asked for in V1."
+  invariant: ["ligeti.pitch.I10", "ligeti.pitch.I13", "ligeti.pitch.I23"]
+  depends_on: interval-steps-and-semitones
+  approved_by: Michael (2026-12-18)
+
+- id: interval-constructors
+  date: "2026-12-18"
+  decision: "Interval has two constructor pairs: new(name) and new!(name) for any interval by its name string, and new(quality, number) and new!(quality, number) for twelve-tone intervals, where :augmented and :diminished mean one degree. There is no constructor from raw steps and semitones. Errors: :invalid_name, :zero_number (checked before the quality), :invalid_quality."
+  driver: "Names cover every interval, so a raw constructor is not needed; a second new/2 taking 0-based steps next to the 1-based number invites mistakes."
+  alternatives:
+    - option: "new(steps, semitones) alongside new(quality, number)"
+      rejected: "Two /2 signatures with different counting."
+    - option: "from_steps(steps, semitones)"
+      rejected: "Michael did not like the name, and names make it unnecessary."
+  notes: "String input is allowed here, unlike for pitches, because interval names are this component's own vocabulary and no parser will read them."
+  invariant: ["ligeti.pitch.I10", "ligeti.pitch.I11", "ligeti.pitch.I12"]
+  depends_on: interval-names
+  approved_by: Michael (2026-12-18)
+
+- id: interval-operations
+  date: "2026-12-18"
+  decision: "Interval has add/2, negate/1 and between/2 (from one pitch to another, never failing). Inversion and octave reduction are not in V1."
+  driver: "These are what transposition and its properties need; inversion is theory."
+  invariant: ["ligeti.pitch.I14", "ligeti.pitch.I15"]
+  depends_on: v1-scope-notation-only
+  approved_by: Michael (2026-12-18)
+
+- id: transposition-never-fails
+  date: "2026-12-18"
+  decision: "Pitch.transpose(pitch, interval_or_number, opts \\\\ []) always returns a Pitch. By an Interval it keeps the spelling when the result's accidental is within a double sharp or flat, and otherwise returns from_number!(number(pitch) + semitones(interval), opts). By a number it returns from_number!(number(pitch) + n, opts). A float that is not a multiple of 0.5 raises ArgumentError. There is no transpose!. This amends 'Transposition preserves spelling' in contracts/system/intent.md and the system record spelled-pitch-quarter-tones: it preserves spelling when it can."
+  driver: "An algorithm transposing a score almost never wants to stop on an overflow; it wants the sound kept and a readable spelling."
+  alternatives:
+    - option: "transpose returning {:ok, pitch} or {:error, :out_of_range}, with transpose!"
+      rejected: "Michael: an algorithm very rarely wants to get nothing back from a transposition."
+  invariant: ["ligeti.pitch.I16", "ligeti.pitch.I17", "ligeti.pitch.I18"]
+  depends_on: [spelled-pitch-quarter-tones, default-spelling]
+  approved_by: Michael (2026-12-18)
+
+- id: pitch-strings-out-of-scope
+  date: "2026-12-18"
+  decision: "ligeti.pitch neither parses nor writes LilyPond note names, does not respell by key or context, and has no pitch classes, ranges or clefs."
+  driver: "Reading LilyPond belongs to lilypond_parser and writing it to LilyPond.Format; theory is out of V1; ranges and clefs belong to indicators and wellformedness."
+  depends_on: [v1-scope-notation-only, time-printed-form]
+  approved_by: Michael (2026-12-18)
+
+- id: pitch-printed-form
+  date: "2026-12-18"
+  decision: "A Pitch prints as its LilyPond english-language note name with a scientific octave (cs4, ctqf4, bqs-1) and inspects as #Ligeti.Pitch<cs4>. An Accidental prints as its name and inspects as #Ligeti.Pitch.Accidental<sharp>. An Interval prints as its canonical name (+M3, -A1, +P+4, P1 for the perfect unison) and inspects as #Ligeti.Pitch.Interval<+M3>."
+  driver: "ASCII, an established vocabulary, and unlike the Dutch names in Ligeti's LilyPond output, so the two are not confused. An interval's printed name is also its constructor input."
+  invariant: ["ligeti.pitch.I21", "ligeti.pitch.I22", "ligeti.pitch.I23"]
+  depends_on: rational-printed-form
+  approved_by: Michael (2026-12-18)
+
+- id: pitch-generators
+  date: "2026-12-18"
+  decision: "Ligeti.Generators adds accidental/0, pitch/0 (octaves -1 to 9), twelve_tone_interval/0 (up to 14 steps either way, at most doubly augmented or diminished, built with new!(quality, number)) and interval/0 (the same with an optional quarter-tone mark, built from a name string)."
+  driver: "Pitches far from middle C add nothing that octave arithmetic does not already cover; building intervals two ways exercises both constructors."
+  depends_on: time-generators
+  approved_by: Michael (2026-12-18)

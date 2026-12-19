@@ -12,6 +12,7 @@ its ergonomics, its mutable object graph and its parent pointers.
 |---|---|---|---|
 | 1 | 2026-12-17 | Initial shape, architecture, API and V1 component list | Design session (Michael) |
 | 2 | 2026-12-18 | Signed Offset without grace displacement; assignability; `new!` error message; LilyPond 2.26 facts | `time` design session (Michael) |
+| 3 | 2026-12-18 | Pitch shape: scientific octaves, numbering, default spelling, Abjad interval names; transposition never fails | `pitch` design session (Michael) |
 
 ## Scope
 
@@ -115,10 +116,18 @@ A score is an immutable tree of plain structs. Nothing knows its parent.
 
 ### Pitch
 
-`Pitch` is spelled: diatonic step, accidental, octave. An accidental is a
-rational number of semitones, so quarter tones are ordinary values. Numbered
-pitch is derived. `Interval` is spelled (quality and number), with a derived
-numbered form. Transposition preserves spelling.
+`Ligeti.Pitch` is spelled: a step (`:c` to `:b`), an `Accidental` and a
+scientific octave (middle C is C4). An accidental is a rational number of
+semitones, a multiple of 1/2 from a double flat to a double sharp, so quarter
+tones are ordinary values. The numbered form is derived: semitones from
+middle C, an integer for twelve-tone pitches and a float for quarter tones.
+`from_number/2` spells a number by a default table (c cs d ef e f fs g af a
+bf b, quarter tones on the nearest natural). `Interval` is stored as signed
+staff steps and semitones, and named as in Abjad (`+M3`, `-m+6`).
+Transposition never fails: by an interval it preserves spelling when the
+accidental stays within a double sharp or flat, and otherwise falls back to
+the default spelling of the same sound; by a number of semitones it uses the
+default spelling.
 
 ### Indicators and spanners
 

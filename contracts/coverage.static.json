@@ -1,9 +1,9 @@
 {
   "apps": {
     "ligeti": {
-      "active": 42,
+      "active": 65,
       "coverage": 1.0,
-      "covered": 42
+      "covered": 65
     },
     "system": {
       "active": 0,
@@ -12,6 +12,290 @@
     }
   },
   "components": {
+    "ligeti.pitch": {
+      "active": 23,
+      "app": "ligeti",
+      "coverage": 1.0,
+      "covered": 23,
+      "form": "light",
+      "obligations": {
+        "ligeti.pitch.I1": {
+          "failing": 0,
+          "kind": "functional",
+          "passing": 0,
+          "status": "active",
+          "testable": true,
+          "tests": [
+            "property new/1 takes whole semitones as integers and quarter tones as floats",
+            "property new/2 and new!/2 build a canonical accidental equal to n/d semitones"
+          ]
+        },
+        "ligeti.pitch.I10": {
+          "failing": 0,
+          "kind": "functional",
+          "passing": 0,
+          "status": "active",
+          "testable": true,
+          "tests": [
+            "property the struct holds integer steps and canonical semitones",
+            "test a missing sign means up, and the perfect unison has no direction",
+            "test new builds an interval from its name",
+            "test ~ takes a half semitone away"
+          ]
+        },
+        "ligeti.pitch.I11": {
+          "failing": 0,
+          "kind": "functional",
+          "passing": 0,
+          "status": "active",
+          "testable": true,
+          "tests": [
+            "test :augmented and :diminished mean one degree",
+            "test new/2 builds the same interval as its name"
+          ]
+        },
+        "ligeti.pitch.I12": {
+          "failing": 0,
+          "kind": "functional",
+          "passing": 0,
+          "status": "active",
+          "testable": true,
+          "tests": [
+            "test a number of zero is an error, checked before the quality",
+            "test a quality the number cannot have is an error",
+            "test strings outside the name grammar are invalid names",
+            "test wrong argument types fail a guard"
+          ]
+        },
+        "ligeti.pitch.I13": {
+          "failing": 0,
+          "kind": "functional",
+          "passing": 0,
+          "status": "active",
+          "testable": true,
+          "tests": [
+            "property a quarter-tone interval is its quality and number plus half a semitone",
+            "property a twelve-tone interval is rebuilt from its quality and number",
+            "property number is the staff steps counted from 1, signed by direction",
+            "test reader examples"
+          ]
+        },
+        "ligeti.pitch.I14": {
+          "failing": 0,
+          "kind": "functional",
+          "passing": 0,
+          "status": "active",
+          "testable": true,
+          "tests": [
+            "property add sums steps and semitones",
+            "property negate reverses an interval, and the unison is the identity",
+            "test add examples"
+          ]
+        },
+        "ligeti.pitch.I15": {
+          "failing": 0,
+          "kind": "functional",
+          "passing": 0,
+          "status": "active",
+          "testable": true,
+          "tests": [
+            "property between measures staff steps and semitones",
+            "test between examples"
+          ]
+        },
+        "ligeti.pitch.I16": {
+          "failing": 0,
+          "kind": "functional",
+          "passing": 0,
+          "status": "active",
+          "testable": true,
+          "tests": [
+            "property transposing by an interval keeps the spelling when the accidental fits",
+            "test spelled transposition examples"
+          ]
+        },
+        "ligeti.pitch.I17": {
+          "failing": 0,
+          "kind": "functional",
+          "passing": 0,
+          "status": "active",
+          "testable": true,
+          "tests": [
+            "property transposing by an interval falls back to the default spelling when the accidental does not fit",
+            "test B sharp 3 up an augmented second would be C triple sharp"
+          ]
+        },
+        "ligeti.pitch.I18": {
+          "failing": 0,
+          "kind": "functional",
+          "passing": 0,
+          "status": "active",
+          "testable": true,
+          "tests": [
+            "property transposing by a number respells by the default table",
+            "test a number that is not a whole number of quarter tones raises",
+            "test transposing by a number examples"
+          ]
+        },
+        "ligeti.pitch.I19": {
+          "failing": 0,
+          "kind": "functional",
+          "passing": 0,
+          "status": "active",
+          "testable": true,
+          "tests": [
+            "property a pitch compares against its own default spelling by staff position",
+            "property pitches compare by number, then by staff position",
+            "test ordering examples"
+          ]
+        },
+        "ligeti.pitch.I2": {
+          "failing": 0,
+          "kind": "functional",
+          "passing": 0,
+          "status": "active",
+          "testable": true,
+          "tests": [
+            "property every accidental has a name and semitones that rebuild it",
+            "test semitones/1 is an integer for whole semitones and a float for quarter tones",
+            "test the nine accidentals are built by name"
+          ]
+        },
+        "ligeti.pitch.I20": {
+          "failing": 0,
+          "kind": "functional",
+          "passing": 0,
+          "status": "active",
+          "testable": true,
+          "tests": [
+            "property intervals compare by semitones, then steps",
+            "test interval ordering examples"
+          ]
+        },
+        "ligeti.pitch.I21": {
+          "failing": 0,
+          "kind": "functional",
+          "passing": 0,
+          "status": "active",
+          "testable": true,
+          "tests": [
+            "property a pitch prints as step, accidental suffix and octave",
+            "test pitch printing examples"
+          ]
+        },
+        "ligeti.pitch.I22": {
+          "failing": 0,
+          "kind": "functional",
+          "passing": 0,
+          "status": "active",
+          "testable": true,
+          "tests": [
+            "property an accidental prints as its name",
+            "test accidental printing examples"
+          ]
+        },
+        "ligeti.pitch.I23": {
+          "failing": 0,
+          "kind": "functional",
+          "passing": 0,
+          "status": "active",
+          "testable": true,
+          "tests": [
+            "property an interval prints a name that builds it again",
+            "test interval printing examples"
+          ]
+        },
+        "ligeti.pitch.I3": {
+          "failing": 0,
+          "kind": "functional",
+          "passing": 0,
+          "status": "active",
+          "testable": true,
+          "tests": [
+            "property a value beyond a double sharp or flat is an error",
+            "property a value that is not a whole number of quarter tones is an error, checked before the range",
+            "property a zero denominator is an error, checked first",
+            "test an unknown name is an error",
+            "test floats that are not quarter tones are errors",
+            "test out-of-range examples",
+            "test wrong argument types fail a guard"
+          ]
+        },
+        "ligeti.pitch.I4": {
+          "failing": 0,
+          "kind": "functional",
+          "passing": 0,
+          "status": "active",
+          "testable": true,
+          "tests": [
+            "property new/2 builds a natural",
+            "property new/3 builds a pitch from a step, an accidental name and any octave",
+            "property the accidental can be given as an Accidental"
+          ]
+        },
+        "ligeti.pitch.I5": {
+          "failing": 0,
+          "kind": "functional",
+          "passing": 0,
+          "status": "active",
+          "testable": true,
+          "tests": [
+            "test an unknown accidental name is an error",
+            "test an unknown step is an error, checked before the accidental",
+            "test wrong argument types fail a guard"
+          ]
+        },
+        "ligeti.pitch.I6": {
+          "failing": 0,
+          "kind": "functional",
+          "passing": 0,
+          "status": "active",
+          "testable": true,
+          "tests": [
+            "property number is 12 * (octave - 4) + natural + accidental, an integer unless a quarter tone",
+            "test number examples"
+          ]
+        },
+        "ligeti.pitch.I7": {
+          "failing": 0,
+          "kind": "functional",
+          "passing": 0,
+          "status": "active",
+          "testable": true,
+          "tests": [
+            "property a float that is not a whole number of quarter tones is an error",
+            "property from_number gives back the number",
+            "property from_number spells by the default table in every octave",
+            "test a non-number fails a guard",
+            "test from_number examples below middle C and at octave edges"
+          ]
+        },
+        "ligeti.pitch.I8": {
+          "failing": 0,
+          "kind": "functional",
+          "passing": 0,
+          "status": "active",
+          "testable": true,
+          "tests": [
+            "property accidentals: :flats spells with natural or lowered accidentals",
+            "property accidentals: :sharps spells with natural or raised accidentals",
+            "test sharps and flats examples"
+          ]
+        },
+        "ligeti.pitch.I9": {
+          "failing": 0,
+          "kind": "functional",
+          "passing": 0,
+          "status": "active",
+          "testable": true,
+          "tests": [
+            "property a pitch is enharmonic with its default spelling",
+            "property enharmonic? compares numbers",
+            "test B sharp 3 and C4 are enharmonic but not equal"
+          ]
+        }
+      }
+    },
     "ligeti.rational": {
       "active": 16,
       "app": "ligeti",
@@ -519,8 +803,8 @@
   "covenant": "0.2.0",
   "mode": "static",
   "totals": {
-    "active": 42,
+    "active": 65,
     "coverage": 1.0,
-    "covered": 42
+    "covered": 65
   }
 }
